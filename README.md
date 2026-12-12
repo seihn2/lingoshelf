@@ -1,57 +1,75 @@
 <p align="center">
-  <img src="docs/images/lingoshelf.png" alt="LingoShelf" width="80">
+  <img src="docs/images/lingoshelf.png" alt="LingoShelf" width="84">
 </p>
 
-# LingoShelf
+<h1 align="center">LingoShelf</h1>
 
-[简体中文](README_zh.md) · [English](README_en.md) · [Русский](README_RU.md) · [Türkçe](README_tr.md)
-
-LingoShelf 是一款开源的 Android EPUB 外语阅读器，专为结合词典与 AI 精读原版书而设计。无论是读日语小说时打开假名注音，还是看英文书时随手查生词、拆解长难句，都可以在阅读页里顺畅完成。
-
-[下载 Android Beta 6](https://github.com/seihn2/lingoshelf/releases/download/lingoshelf-android-beta.6/LingoShelf-1.15.0-beta.6-android-universal.apk) · [所有版本与校验文件](https://github.com/seihn2/lingoshelf/releases)
+<p align="center">Android 开源外语 EPUB 阅读器，专注划词查词与对照翻译。</p>
 
 <p align="center">
-  <img src="docs/images/library.png" alt="书架" width="29%">
-  <img src="docs/images/reading.png" alt="阅读页" width="29%">
-  <img src="docs/images/lookup.png" alt="查词模拟示例" width="29%">
+  <strong>简体中文</strong> · <a href="README_en.md">English</a> · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a> · <a href="README_fr.md">Français</a> · <a href="README_es.md">Español</a>
 </p>
 
-右侧查词截图为模拟示例。
+<p align="center">
+  <a href="https://github.com/seihn2/lingoshelf/releases/tag/v1.1"><img alt="Android 1.1" src="https://img.shields.io/badge/Android-1.1-6545C5?style=flat-square"></a>
+  <a href="https://github.com/seihn2/lingoshelf/actions/workflows/lingoshelf-android.yml"><img alt="Android CI" src="https://github.com/seihn2/lingoshelf/actions/workflows/lingoshelf-android.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/License-MIT-277767?style=flat-square"></a>
+</p>
 
-## 主要功能
+<p align="center">
+  <strong><a href="https://github.com/seihn2/lingoshelf/releases/download/v1.1/LingoShelf-1.1-android-universal.apk">下载 Android 1.1 安装包</a></strong> ·
+  <a href="https://github.com/seihn2/lingoshelf/releases/download/v1.1/LingoShelf-1.1-android-universal.apk.sha256">SHA-256</a> ·
+  <a href="https://github.com/seihn2/lingoshelf/releases">所有版本与校验文件</a>
+</p>
 
-### 沉浸阅读与排版
+<p align="center">
+  <img src="docs/images/library.png" alt="书架" width="30%">
+  <img src="docs/images/reader-tools.png" alt="阅读工具" width="30%">
+  <img src="docs/images/library-dark.png" alt="深色书架" width="30%">
+</p>
 
-- 支持导入与阅读 EPUB 电子书，阅读日文书籍时可开启日语假名注音
-- 阅读页的样式与字体入口内置 10 款覆盖中、英、日、法文的衬线与无衬线字体，支持离线预览字样并按需下载完整字体
-- 统一应用内选择框样式，选项较多的长列表支持直接搜索定位
+## 快速开始
 
-### 划词翻译与全文对照
+1. 下载通用 APK 后核对同名 `.sha256` 校验文件，同签名安装包可直接覆盖旧版 LingoShelf。
+2. 在书架点击 `+` 导入 EPUB 文件，轻点继续阅读卡即可回到上次位置。
+3. 长按词句即可查词或翻译，并将释义与例句保存到底栏生词本。生词本支持按语种筛选，右上角提供笔记入口。
+4. 新版设置首页可直接进入阅读、翻译、AI 设置与离线词典，WebDAV 和备份功能位于同步中。
 
-- 划词翻译支持按需切换多种目标语言
-- 支持全文多语言对照，预译字符预算与上下文字符预算分开配置，便于按章节长度与调用开销灵活调整
+[**使用指南**](docs/usage.md) · [故障排查](docs/troubleshooting.md) · [反馈问题](https://github.com/seihn2/lingoshelf/issues/new/choose)
 
-### AI 精读与生词积累
+## 实用功能
 
-- AI 语境查词会结合当前段落给出释义，可直接勾选条目加入生词本，生词本支持按语种筛选
-- 内置长难句拆解、短语解析、渐进翻译、前情提要与本书术语记忆，并支持创建自定义 AI 技能
-- 支持 OpenAI Responses 接口与可选的 OpenAI TTS 朗读
+- **多语言阅读**　划词默认翻译为一种目标语言，也可按需添加更多语种。全文多语对照时，可分别设置提前翻译和参考上下文的字符数上限。
+- **离线词典**　可按需下载英英、英中、日中、日日、中中五种离线词库。支持导入部分 MDict 2.x（MDX/MDD）词库。
+- **AI 精读**　阅读时可在语境中查词、识别短语、拆解长句并逐步查看译文。续读时还能回顾前情、记录每本书的专属术语，并创建自定义 AI 技能。
+- **排版**　支持日语假名注音，内置 10 款中、英、日、法衬线与无衬线阅读字体，可离线预览并按需下载。
 
-### 离线词库与可选同步
+## 联网与隐私
 
-- 支持按需下载英英、英中、日中、日日、中中五类离线词库，也可导入兼容范围内的本地 MDict 2.x 词库
-- 支持可选的 WebDAV 同步
+本地阅读与已下载词典完全离线可用。AI（含 OpenAI Responses）、在线翻译与可选的 OpenAI TTS 会将相关文本发往所选服务商，可能产生费用。WebDAV 同步为可选项。
 
-## 安装说明
+[隐私说明](docs/privacy.md) · [使用条款](docs/terms.md)
 
-点击上方直链即可获取当前测试版，也可以前往 [所有版本与校验文件](https://github.com/seihn2/lingoshelf/releases) 找到最新 LingoShelf Android Beta 发布，下载其中以 `-universal.apk` 结尾的文件并核对旁边的 SHA256 校验值。
+## 本地构建
 
-应用 ID 为 `com.seihn2.lingoshelf`。同签名安装包可直接覆盖更新旧版 LingoShelf，也可与原版 Anx Reader 同时安装，原版 Anx Reader 的书架不会自动迁入。
+需准备 Flutter 3.47.2、JDK 17、Android SDK 36、NDK 28.2.13676358、Node.js 与 Git。
 
-## 文档与构建
+```bash
+git clone https://github.com/seihn2/lingoshelf.git
+cd lingoshelf
+flutter pub get
+flutter gen-l10n
+dart run build_runner build --delete-conflicting-outputs
 
-详细配置请阅读 [使用说明](docs/usage.md)，常见问题与反馈指引见 [故障排查](docs/troubleshooting.md) 与 [问题分类](docs/issue-triage.md)，本地构建步骤见 [贡献指南](CONTRIBUTING.md)。
+flutter test
+node --test test/epub_spine_test.mjs
+flutter build apk --debug
+```
 
-## 隐私与署名
+反馈问题请附上应用版本、设备型号与复现步骤，并移除密钥和私密书摘。
 
-数据流向与许可范围见 [隐私说明](docs/privacy.md) 与 [使用条款](docs/terms.md)。本项目基于 [Anx Reader](https://github.com/Anxcye/anx-reader) 1.15.0 Beta 3 独立维护，非原版官方发布，保留原作者 Anxcye 的 MIT 版权声明及第三方字库、词库原许可证，详见 [LICENSE](LICENSE)。
+[**贡献与构建**](CONTRIBUTING.md) · [反馈问题](https://github.com/seihn2/lingoshelf/issues/new/choose)
+
+## 许可与致谢
+
+LingoShelf 为独立维护项目，基于 Anxcye 开发的 [Anx Reader 1.15.0 Beta 3](https://github.com/Anxcye/anx-reader)，保留原作者的 [MIT](LICENSE) 版权声明。字体与词典分别遵循各自许可。

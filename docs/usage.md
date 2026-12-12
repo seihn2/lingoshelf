@@ -4,7 +4,7 @@
 
 ## 安装与更新
 
-- 可直接通过项目首页链接下载当前测试版，或前往 [所有版本与校验文件](https://github.com/seihn2/lingoshelf/releases) 找到最新的 LingoShelf Android Beta 发布，下载其中以 `-universal.apk` 结尾的文件
+- 请从 [最新版](https://github.com/seihn2/lingoshelf/releases/latest) 下载通用 Android 安装包，文件名以 `-universal.apk` 结尾。
 - 下载后请核对发布页中该文件旁边的 SHA256 校验值
 - 应用 ID 为 `com.seihn2.lingoshelf`，后续同签名发布的安装包可直接覆盖更新旧版 LingoShelf
 - LingoShelf 可与原版 Anx Reader 共存于同一台设备，原版 Anx Reader 的书架不会自动迁入
@@ -13,6 +13,15 @@
 
 - 支持导入与阅读 EPUB 电子书，阅读日文作品时可在阅读页开启日语假名注音
 - 应用内选择框采用统一样式，选项较多的长列表支持直接搜索定位
+
+- 在设置首页可直接点击阅读、翻译、AI 设置或离线词典，顶部支持切换主题。朗读和外观位于第二组，WebDAV 和导入导出可从同步进入。
+- 打开底栏生词本后可按语言筛选词条，点击右上角即可打开笔记。在设置的外观页可选择显示或隐藏底栏生词本，隐藏后仍可从设置进入。
+
+<p align="center">
+  <img src="images/settings.png" alt="设置" width="30%">
+  <img src="images/vocabulary.png" alt="生词本" width="30%">
+  <img src="images/notes.png" alt="笔记" width="30%">
+</p>
 
 ## 翻译与 AI 精读功能
 

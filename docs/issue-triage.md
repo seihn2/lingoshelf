@@ -14,7 +14,7 @@
 ## 反馈建议附带的信息
 
 - Android 系统版本与设备型号
-- 所安装的 LingoShelf Android Beta 发布名称
+- 提交反馈时请注明所用的 LingoShelf Android 版本号。
 - 简明复现步骤、预期表现与实际表现
 - 必要的报错截图或日志片段
 

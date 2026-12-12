@@ -4,7 +4,7 @@
 
 ## 下载链接跳转到词库包
 
-仓库发布页同时包含应用安装包和离线词库包，直接访问 `/releases/latest` 时可能会跳转到 `dictionary-packs-v1` 标签。请打开 [所有版本与校验文件](https://github.com/seihn2/lingoshelf/releases) 列表页，找到最新的 LingoShelf Android Beta 发布，下载其中以 `-universal.apk` 结尾的文件并核对旁边的 SHA256 校验值。
+应用和词典包分别发布，获取应用请前往 [最新版](https://github.com/seihn2/lingoshelf/releases/latest)，下载后请核对同名 .sha256 文件。请勿将 dictionary-packs-v1 当作应用安装。
 
 ## 安装失败或无法覆盖旧版
 

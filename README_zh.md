@@ -14,4 +14,4 @@
 ## 下载与源码
 
 - 仓库主页位于 [seihn2/lingoshelf](https://github.com/seihn2/lingoshelf)，默认分支为 `main`
-- 当前测试版可通过 [下载 Android Beta 6](https://github.com/seihn2/lingoshelf/releases/download/lingoshelf-android-beta.6/LingoShelf-1.15.0-beta.6-android-universal.apk) 直接获取，也可前往 [所有版本与校验文件](https://github.com/seihn2/lingoshelf/releases) 选择最新 LingoShelf Android Beta 发布中以 `-universal.apk` 结尾的文件并校验旁边的 SHA256
+- 请从 [最新版](https://github.com/seihn2/lingoshelf/releases/latest) 下载通用 Android 安装包，文件名以 `-universal.apk` 结尾。
