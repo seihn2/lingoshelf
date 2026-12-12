@@ -7,6 +7,7 @@ import 'package:lingoshelf/l10n/generated/L10n_en.dart';
 import 'package:lingoshelf/models/book.dart';
 import 'package:lingoshelf/widgets/bookshelf/continue_reading_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lingoshelf/widgets/common/shelf_backdrop.dart';
 
 class _English extends LocalizationsDelegate<L10n> {
   const _English();
@@ -38,6 +39,27 @@ void main() {
           [item(2, .35), book]
         ]),
         same(book));
+  });
+  testWidgets('Home texture yields to high contrast and monochrome displays',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    Prefs().prefs = await SharedPreferences.getInstance();
+    Future<void> show(bool highContrast) async {
+      await tester.pumpWidget(MaterialApp(
+          home: MediaQuery(
+              data: MediaQueryData(highContrast: highContrast),
+              child: const ShelfBackdrop(child: SizedBox.expand()))));
+    }
+
+    final texture = find.descendant(
+        of: find.byType(ShelfBackdrop), matching: find.byType(CustomPaint));
+    await show(false);
+    expect(texture, findsOneWidget);
+    await show(true);
+    expect(texture, findsNothing);
+    await Prefs().prefs.setBool('eInkMode', true);
+    await show(false);
+    expect(texture, findsNothing);
   });
   for (final mode in ['light', 'dark', 'ink']) {
     testWidgets('Resume has a single tap target at large type in $mode mode',

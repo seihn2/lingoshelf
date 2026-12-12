@@ -377,7 +377,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
           49.0,
           MediaQuery.textScalerOf(context).scale(14) * 1.3 + 24,
         ),
-        color: Theme.of(context).colorScheme.surface,
+        color: Colors.transparent,
         padding: const EdgeInsets.fromLTRB(17, 0, 10, 1),
         child: Row(
           children: [
@@ -608,7 +608,16 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
                                         pushToReadingPage(ref, context, resume),
                                   ),
                                 ),
-                              PinnedHeaderSliver(child: buildFilterBar()),
+                              SliverLayoutBuilder(
+                                  builder: (context, geometry) =>
+                                      PinnedHeaderSliver(
+                                          child: ColoredBox(
+                                              color: geometry.scrollOffset > 0
+                                                  ? Theme.of(context)
+                                                      .colorScheme
+                                                      .surface
+                                                  : Colors.transparent,
+                                              child: buildFilterBar()))),
                               if (books.length > 1 &&
                                   constraints.maxHeight > 345)
                                 SliverToBoxAdapter(
@@ -720,7 +729,9 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
     final colors = Theme.of(context).colorScheme;
     final l10n = L10n.of(context);
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         toolbarHeight: 65,
         titleSpacing: 19,
         title: Row(

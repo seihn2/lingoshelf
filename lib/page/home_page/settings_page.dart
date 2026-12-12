@@ -50,6 +50,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         );
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
         child: ListView(

@@ -23,6 +23,7 @@ import 'package:lingoshelf/utils/toast/common.dart';
 import 'package:lingoshelf/widgets/ai/ai_chat_stream.dart';
 import 'package:lingoshelf/widgets/common/container/filled_container.dart';
 import 'package:lingoshelf/widgets/settings/about.dart';
+import 'package:lingoshelf/widgets/common/shelf_backdrop.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter/material.dart';
@@ -258,11 +259,12 @@ class _HomePageState extends ConsumerState<HomePage> {
       );
     }
 
-    return LayoutBuilder(
+    return ShelfBackdrop(child: LayoutBuilder(
       builder: (context, constraints) {
         _expanded ??= constraints.maxWidth > 1000;
         if (constraints.maxWidth > 600) {
           return Scaffold(
+            backgroundColor: Colors.transparent,
             extendBody: true,
             body: Row(
               children: [
@@ -316,11 +318,13 @@ class _HomePageState extends ConsumerState<HomePage> {
           }
           if (!Prefs().autoHideBottomBar) {
             return Scaffold(
+              backgroundColor: Colors.transparent,
               body: pages(currentIndex, constraints, null),
               bottomNavigationBar: navigation(currentIndex),
             );
           }
           return Scaffold(
+            backgroundColor: Colors.transparent,
             body: BottomBar(
               width: constraints.maxWidth,
               body: (_, controller) =>
@@ -334,7 +338,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           );
         }
       },
-    );
+    ));
   }
 }
 

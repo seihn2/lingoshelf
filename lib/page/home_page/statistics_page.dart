@@ -58,6 +58,7 @@ class _StatisticPageState extends State<StatisticPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       // appBar: AppBar(
       //   title: Text(context.navBarStatistics),
       // ),
@@ -68,9 +69,9 @@ class _StatisticPageState extends State<StatisticPage> {
           child: Column(
             children: [
               if (MediaQuery.sizeOf(context).height > 480)
-                ShelfHeading(L10n.of(context).navBarStatistics,inset:0),
+                ShelfHeading(L10n.of(context).navBarStatistics, inset: 0),
               const Padding(
-                  padding: EdgeInsets.only(bottom:16),
+                  padding: EdgeInsets.only(bottom: 16),
                   child: StatisticsDashboardTitle()),
               Expanded(
                 child: LayoutBuilder(
