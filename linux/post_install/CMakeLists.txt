@@ -1,6 +1,6 @@
 # Runs after plugin cmake_install includes (added last from linux/CMakeLists.txt).
 # libcef.so ships with debug symbols (~1.3G); strip brings it to ~250M.
-# Keep locales that match Anx Reader l10n ARBs (+ en-US baseline).
+# Keep locales that match LingoShelf l10n ARBs (+ en-US baseline).
 install(CODE "
   set(_lib_dir \"\${CMAKE_INSTALL_PREFIX}/lib\")
   if(EXISTS \"\${_lib_dir}\")

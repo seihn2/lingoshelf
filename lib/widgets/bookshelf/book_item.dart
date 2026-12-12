@@ -1,11 +1,11 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/book_sync_status.dart';
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/providers/sync_status.dart';
-import 'package:anx_reader/service/book.dart';
-import 'package:anx_reader/widgets/bookshelf/book_bottom_sheet.dart';
-import 'package:anx_reader/widgets/bookshelf/book_cover.dart';
-import 'package:anx_reader/widgets/bookshelf/book_sync_status_icon.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/book_sync_status.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/providers/sync_status.dart';
+import 'package:lingoshelf/service/book.dart';
+import 'package:lingoshelf/widgets/bookshelf/book_bottom_sheet.dart';
+import 'package:lingoshelf/widgets/bookshelf/book_cover.dart';
+import 'package:lingoshelf/widgets/bookshelf/book_sync_status_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

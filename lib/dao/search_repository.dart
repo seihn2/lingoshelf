@@ -1,8 +1,8 @@
-import 'package:anx_reader/dao/book.dart';
-import 'package:anx_reader/dao/book_note.dart';
-import 'package:anx_reader/models/book_note.dart';
-import 'package:anx_reader/models/search_note_group.dart';
-import 'package:anx_reader/models/search_result_data.dart';
+import 'package:lingoshelf/dao/book.dart';
+import 'package:lingoshelf/dao/book_note.dart';
+import 'package:lingoshelf/models/book_note.dart';
+import 'package:lingoshelf/models/search_note_group.dart';
+import 'package:lingoshelf/models/search_result_data.dart';
 
 class SearchRepository {
   const SearchRepository();

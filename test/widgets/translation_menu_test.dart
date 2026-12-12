@@ -1,10 +1,10 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/l10n/generated/L10n_en.dart';
-import 'package:anx_reader/service/translate/index.dart';
-import 'package:anx_reader/widgets/context_menu/context_menu.dart';
-import 'package:anx_reader/widgets/context_menu/excerpt_menu.dart';
-import 'package:anx_reader/widgets/context_menu/translation_menu.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/l10n/generated/L10n_en.dart';
+import 'package:lingoshelf/service/translate/index.dart';
+import 'package:lingoshelf/widgets/context_menu/context_menu.dart';
+import 'package:lingoshelf/widgets/context_menu/excerpt_menu.dart';
+import 'package:lingoshelf/widgets/context_menu/translation_menu.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,8 +1,8 @@
-import 'package:anx_reader/dao/book_note.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/book_note.dart';
-import 'package:anx_reader/page/reading_page.dart';
-import 'package:anx_reader/widgets/common/axis_flex.dart';
+import 'package:lingoshelf/dao/book_note.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/book_note.dart';
+import 'package:lingoshelf/page/reading_page.dart';
+import 'package:lingoshelf/widgets/common/axis_flex.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';
 

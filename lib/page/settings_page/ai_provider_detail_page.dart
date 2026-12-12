@@ -1,13 +1,14 @@
-import 'package:anx_reader/enums/ai_reasoning_effort.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/ai_provider.dart';
-import 'package:anx_reader/providers/ai_providers.dart';
-import 'package:anx_reader/service/ai/ai_model_service.dart';
-import 'package:anx_reader/service/ai/index.dart';
-import 'package:anx_reader/service/ai/prompt_generate.dart';
-import 'package:anx_reader/widgets/ai/ai_stream.dart';
-import 'package:anx_reader/widgets/common/anx_button.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/enums/ai_reasoning_effort.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/ai_provider.dart';
+import 'package:lingoshelf/providers/ai_providers.dart';
+import 'package:lingoshelf/service/ai/ai_model_service.dart';
+import 'package:lingoshelf/service/ai/index.dart';
+import 'package:lingoshelf/service/ai/prompt_generate.dart';
+import 'package:lingoshelf/widgets/ai/ai_stream.dart';
+import 'package:lingoshelf/widgets/common/anx_button.dart';
+import 'package:lingoshelf/widgets/common/container/filled_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -37,7 +38,6 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
   List<AiApiKey> _apiKeys = [];
   bool _isModified = false;
   bool _isFetchingModels = false;
-  final GlobalKey _fetchButtonKey = GlobalKey();
 
   @override
   void initState() {
@@ -74,9 +74,7 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final provider = _providerId != null
-        ? ref
-            .watch(aiProvidersProvider)
-            .firstWhere((p) => p.id == _providerId)
+        ? ref.watch(aiProvidersProvider).firstWhere((p) => p.id == _providerId)
         : null;
 
     return Scaffold(
@@ -108,29 +106,26 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
             const SizedBox(height: 16),
 
             // Protocol Type
-            DropdownButtonFormField<AiProtocol>(
-              initialValue: _selectedProtocol,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: l10n.settingsAiProviderProtocol,
-                border: const OutlineInputBorder(),
-              ),
+            AnxDropdownButton<AiProtocol>(
+              value: _selectedProtocol,
+              title: l10n.settingsAiProviderProtocol,
+              label: l10n.settingsAiProviderProtocol,
               items: [
-                DropdownMenuItem(
+                DropdownItem(
                   value: AiProtocol.openai,
-                  child: Text(l10n.settingsAiProviderProtocolOpenai),
+                  label: l10n.settingsAiProviderProtocolOpenai,
                 ),
-                const DropdownMenuItem(
+                const DropdownItem(
                   value: AiProtocol.openaiResponses,
-                  child: Text('OpenAI Responses'),
+                  label: 'OpenAI Responses',
                 ),
-                DropdownMenuItem(
+                DropdownItem(
                   value: AiProtocol.claude,
-                  child: Text(l10n.settingsAiProviderProtocolClaude),
+                  label: l10n.settingsAiProviderProtocolClaude,
                 ),
-                DropdownMenuItem(
+                DropdownItem(
                   value: AiProtocol.gemini,
-                  child: Text(l10n.settingsAiProviderProtocolGemini),
+                  label: l10n.settingsAiProviderProtocolGemini,
                 ),
               ],
               onChanged: (protocol) {
@@ -149,7 +144,7 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
               decoration: InputDecoration(
                 labelText: l10n.settingsAiProviderUrl,
                 border: const OutlineInputBorder(),
-                helperText: _selectedProtocol==AiProtocol.openai
+                helperText: _selectedProtocol == AiProtocol.openai
                     ? l10n.settingsAiProviderUrlHint
                     : null,
               ),
@@ -171,7 +166,6 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
                 if (_selectedProtocol.supportsModelListing) ...[
                   const SizedBox(width: 8),
                   AnxButton(
-                    key: _fetchButtonKey,
                     onPressed: _isFetchingModels ? null : _fetchModels,
                     isLoading: _isFetchingModels,
                     child: Text(l10n.settingsAiProviderFetchModels),
@@ -180,11 +174,16 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
               ],
             ),
             const SizedBox(height: 8),
-            Text(l10n.builtinModels,style:Theme.of(context).textTheme.labelMedium),
-            Wrap(spacing:6,children:[
-              for(final id in modelSuggestions(_selectedProtocol,_urlController.text))
-                ChoiceChip(label:Text(id),selected:_modelController.text==id,showCheckmark:false,
-                  onSelected:(_)=>_modelController.text=id),
+            Text(l10n.builtinModels,
+                style: Theme.of(context).textTheme.labelMedium),
+            Wrap(spacing: 6, children: [
+              for (final id
+                  in modelSuggestions(_selectedProtocol, _urlController.text))
+                ChoiceChip(
+                    label: Text(id),
+                    selected: _modelController.text == id,
+                    showCheckmark: false,
+                    onSelected: (_) => _modelController.text = id),
             ]),
             const SizedBox(height: 20),
 
@@ -310,28 +309,26 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
           ],
         ),
         children: [
-          DropdownButtonFormField<AiReasoningEffort>(
-            initialValue: _reasoningEffort,
-            decoration: InputDecoration(
-              labelText: l10n.settingsAiProviderReasoningEffort,
-              border: const OutlineInputBorder(),
-            ),
+          AnxDropdownButton<AiReasoningEffort>(
+            value: _reasoningEffort,
+            title: l10n.settingsAiProviderReasoningEffort,
+            label: l10n.settingsAiProviderReasoningEffort,
             items: [
-              DropdownMenuItem(
+              DropdownItem(
                 value: AiReasoningEffort.auto,
-                child: Text(l10n.settingsAiProviderReasoningEffortAuto),
+                label: l10n.settingsAiProviderReasoningEffortAuto,
               ),
-              DropdownMenuItem(
+              DropdownItem(
                 value: AiReasoningEffort.low,
-                child: Text(l10n.settingsAiProviderReasoningEffortLow),
+                label: l10n.settingsAiProviderReasoningEffortLow,
               ),
-              DropdownMenuItem(
+              DropdownItem(
                 value: AiReasoningEffort.medium,
-                child: Text(l10n.settingsAiProviderReasoningEffortMedium),
+                label: l10n.settingsAiProviderReasoningEffortMedium,
               ),
-              DropdownMenuItem(
+              DropdownItem(
                 value: AiReasoningEffort.high,
-                child: Text(l10n.settingsAiProviderReasoningEffortHigh),
+                label: l10n.settingsAiProviderReasoningEffortHigh,
               ),
             ],
             onChanged: (value) {
@@ -569,35 +566,13 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
         return;
       }
 
-      // Position the dropdown below the fetch button
-      final renderBox =
-          _fetchButtonKey.currentContext?.findRenderObject() as RenderBox?;
-      final offset = renderBox?.localToGlobal(Offset.zero) ?? Offset.zero;
-      final size = renderBox?.size ?? Size.zero;
-
-      final selected = await showMenu<String>(
-        context: context,
-        position: RelativeRect.fromLTRB(
-          offset.dx,
-          offset.dy + size.height,
-          offset.dx + size.width,
-          offset.dy + size.height + 1,
-        ),
-        constraints: BoxConstraints(
-          minWidth: 220,
-          maxHeight: MediaQuery.of(context).size.height * 0.4,
-        ),
-        items: models
-            .map(
-              (modelId) => PopupMenuItem<String>(
-                value: modelId,
-                child: Text(modelId),
-              ),
-            )
-            .toList(),
-      );
-
-      if (selected != null) {
+      final selected = await showShelfPicker<String>(context,
+          title: l10n.settingsAiProviderSelectModel,
+          value: _modelController.text,
+          items: [
+            for (final model in models) DropdownItem(value: model, label: model)
+          ]);
+      if (mounted && selected != null) {
         _modelController.text = selected;
         setState(() => _isModified = true);
       }
@@ -631,7 +606,8 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
   void _persistProvider() {
     final notifier = ref.read(aiProvidersProvider.notifier);
     final providerId = _providerId;
-    final existing = providerId == null ? null : notifier.getProviderById(providerId);
+    final existing =
+        providerId == null ? null : notifier.getProviderById(providerId);
     final provider = AiProvider(
       id: providerId ?? const Uuid().v4(),
       title: _nameController.text,
@@ -664,7 +640,8 @@ class _AiProviderDetailPageState extends ConsumerState<AiProviderDetailPage> {
   void _testConnection() {
     final l10n = L10n.of(context);
 
-    final enabledKeys = _apiKeys.where((k) => k.enabled && k.key.trim().isNotEmpty);
+    final enabledKeys =
+        _apiKeys.where((k) => k.enabled && k.key.trim().isNotEmpty);
     if (_urlController.text.trim().isEmpty ||
         _modelController.text.trim().isEmpty ||
         enabledKeys.isEmpty) {

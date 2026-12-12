@@ -4,9 +4,9 @@ import 'package:html/parser.dart' as html;
 import 'mdict_import.dart';
 import 'dart:io';
 
-import 'package:anx_reader/models/vocabulary_entry.dart';
-import 'package:anx_reader/utils/get_path/databases_path.dart';
-import 'package:anx_reader/utils/platform_utils.dart';
+import 'package:lingoshelf/models/vocabulary_entry.dart';
+import 'package:lingoshelf/utils/get_path/databases_path.dart';
+import 'package:lingoshelf/utils/platform_utils.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart' as sqlite;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;

@@ -1,13 +1,13 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/lang_list.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/service/translate/index.dart';
-import 'package:anx_reader/utils/toast/common.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
-import 'package:anx_reader/widgets/settings/service_config_form.dart';
-import 'package:anx_reader/widgets/settings/settings_section.dart';
-import 'package:anx_reader/widgets/settings/settings_tile.dart';
-import 'package:anx_reader/widgets/settings/settings_title.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/lang_list.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/service/translate/index.dart';
+import 'package:lingoshelf/utils/toast/common.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/widgets/settings/service_config_form.dart';
+import 'package:lingoshelf/widgets/settings/settings_section.dart';
+import 'package:lingoshelf/widgets/settings/settings_tile.dart';
+import 'package:lingoshelf/widgets/settings/settings_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
@@ -19,478 +19,284 @@ class TranslateSetting extends StatefulWidget {
 }
 
 class _TranslateSettingState extends State<TranslateSetting> {
-  Widget autoTranslateSelection() {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      trailing: Switch(
-        value: Prefs().autoTranslateSelection,
-        onChanged: (bool value) => setState(() {
-          Prefs().autoTranslateSelection = value;
-        }),
-      ),
-      title: Text(L10n.of(context).readingPageAutoTranslateSelection),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return settingsSections(
-      sections: [
+    final l = L10n.of(context);
+    return settingsSections(sections: [
+      for (final full in [false, true])
         SettingsSection(
-          title: Text(L10n.of(context).underlineTranslation),
-          tiles: [
-            CustomSettingsTile(
-              child: FilledContainer(
-                margin: const EdgeInsets.all(2.0),
-                color: Theme.of(context).cardColor,
-                radius: 28,
-                child: Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Column(
-                    children: [
-                      TranslationConfig(
-                        setState: () => setState(() {}),
-                      ),
-                      Row(
-                        children: [
-                          Icon(Icons.info_outline, color: Colors.blue),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              L10n.of(context).underlineTranslationTip,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            CustomSettingsTile(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: autoTranslateSelection(),
-              ),
-            ),
-          ],
-        ),
-        SettingsSection(
-          title: Text(L10n.of(context).fullTextTranslation),
-          tiles: [
-            CustomSettingsTile(
-              child: FilledContainer(
-                margin: const EdgeInsets.all(2.0),
-                color: Theme.of(context).cardColor,
-                radius: 28,
-                child: Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Column(
-                    children: [
-                      FullTextTranslationConfig(
-                        setState: () => setState(() {}),
-                      ),
-                      Row(
-                        children: [
-                          Icon(Icons.info_outline, color: Colors.orange),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              L10n.of(context).fullTextTranslationTip,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        SettingsSection(
-          title: Text(L10n.of(context).translationServiceConfiguration),
-          tiles: [
-            for (var service in TranslateService.activeValues)
+            title: Text(full ? l.fullTextTranslation : l.underlineTranslation),
+            tiles: [
               CustomSettingsTile(
-                child: TranslateSettingItem(service: service),
-              ),
-          ],
-        ),
-      ],
-    );
+                  child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: _TranslationOptions(
+                    full: full, refresh: () => setState(() {})),
+              ))
+            ]),
+      SettingsSection(title: Text(l.translationServiceConfiguration), tiles: [
+        for (final service in TranslateService.activeValues)
+          CustomSettingsTile(child: TranslateSettingItem(service: service)),
+      ])
+    ]);
   }
 }
 
-class TranslationConfig extends StatelessWidget {
-  const TranslationConfig({super.key, required this.setState});
+class _TranslationOptions extends StatelessWidget {
+  const _TranslationOptions({required this.full, required this.refresh});
+  final bool full;
+  final VoidCallback refresh;
 
-  final VoidCallback setState;
-
-  static const currentServiceTextStyle = TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.bold,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            TextButton(
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  builder: (context) => const TranslateServicePicker(),
-                ).then((value) {
-                  setState();
-                });
-              },
-              child: Text(
-                Prefs().translateService.getLabel(context),
-                style: currentServiceTextStyle,
-              ),
-            ),
-            Text(L10n.of(context).settingsTranslateCurrentService),
-          ],
-        ),
-        const Divider(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: TextButton(
-                onPressed: () {
-                  showModalBottomSheet(
-                    context: context,
-                    builder: (context) => const TranslateLangPicker(
-                        isFrom: true, isWebView: false),
-                  ).then((value) {
-                    setState();
-                  });
-                },
-                child: Text(Prefs().translateFrom.getNative(context)),
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios),
-            Expanded(
-              child: TextButton(
-                onPressed: () {
-                  showModalBottomSheet(
-                    context: context,
-                    builder: (context) => const TranslateLangPicker(
-                        isFrom: false, isWebView: false),
-                  ).then((value) {
-                    setState();
-                  });
-                },
-                child: Text(
-                  Prefs().translateTo.getNative(context),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
+  Future<void> _chooseTargets(BuildContext context) async {
+    final l = L10n.of(context);
+    final result = await showShelfMultiPicker(context,
+        title: l.fullTextTargetLanguages,
+        values: Prefs().fullTextTranslateTargets,
+        items: [
+          for (final lang in LangListEnum.values.skip(1))
+            DropdownItem(
+                value: lang,
+                label: lang.nativeName,
+                keywords: '${lang.code} ${lang.name}'),
+        ]);
+    if (!context.mounted || result == null || result.isEmpty) return;
+    Prefs().fullTextTranslateTargets = result;
+    refresh();
   }
-}
 
-class FullTextTranslationConfig extends StatelessWidget {
-  const FullTextTranslationConfig({super.key, required this.setState});
-
-  final VoidCallback setState;
-
-  static const currentServiceTextStyle = TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.bold,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = L10n.of(context);
-    return Column(
-      children: [
-        Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            TextButton(
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  builder: (context) => const FullTextTranslateServicePicker(),
-                ).then((value) {
-                  setState();
-                });
-              },
-              child: Text(
-                Prefs().fullTextTranslateService.getLabel(context),
-                style: currentServiceTextStyle,
-              ),
-            ),
-            Text(L10n.of(context).settingsTranslateCurrentService),
-          ],
-        ),
-        const Divider(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: TextButton(
-                onPressed: () {
-                  showModalBottomSheet(
-                    context: context,
-                    builder: (context) => const TranslateLangPicker(
-                        isFrom: true, isWebView: true),
-                  ).then((value) {
-                    setState();
-                  });
-                },
-                child: Text(Prefs().fullTextTranslateFrom.getNative(context)),
-              ),
-            ),
-            const Icon(Icons.arrow_forward_rounded, size: 18),
-            Expanded(
-              flex: 2,
-              child: TextButton(
-                onPressed: () async {
-                  final selected = {...Prefs().fullTextTranslateTargets};
-                  final targets = await showDialog<List<LangListEnum>>(
-                    context: context,
-                    builder: (context) => StatefulBuilder(
-                      builder: (context, refresh) => AlertDialog(
-                        title: Text(l10n.fullTextTargetLanguages),
-                        content: SizedBox(
-                          width: 360,
-                          height: MediaQuery.sizeOf(context).height * 0.46,
-                          child: ListView(
-                            shrinkWrap: true,
-                            children: [
-                              for (final language in LangListEnum.values.skip(
-                                1,
-                              ))
-                                CheckboxListTile(
-                                  title: Text(language.nativeName),
-                                  value: selected.contains(language),
-                                  onChanged: (value) => refresh(() {
-                                    if (value == true) {
-                                      selected.add(language);
-                                    } else {
-                                      selected.remove(language);
-                                    }
-                                  }),
-                                ),
-                            ],
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: Text(l10n.commonCancel),
-                          ),
-                          FilledButton(
-                            onPressed: selected.isEmpty
-                                ? null
-                                : () =>
-                                    Navigator.pop(context, selected.toList()),
-                            child: Text(l10n.commonSave),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                  if (targets == null || !context.mounted) return;
-                  Prefs().fullTextTranslateTargets = targets;
-                  setState();
-                },
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    for (final lang in Prefs().fullTextTranslateTargets)
-                      Text(lang.nativeName,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const Icon(Icons.add_rounded, size: 18),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-        const Divider(),
-        for (final isContext in [
-          false,
-          if (Prefs().fullTextTranslateService == TranslateService.ai) true
-        ])
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(isContext ? l10n.contextScope : l10n.prefetchScope,
-                    style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 4),
-                DropdownButton<int>(
-                  isExpanded: true,
-                  value:
-                      isContext ? Prefs().contextChars : Prefs().prefetchChars,
-                  items: [
-                    for (final n in isContext
-                        ? [0, 480, 1200, 2400, 6000]
-                        : [0, 600, 1000, 2400, 6000])
-                      DropdownMenuItem(
-                          value: n,
-                          child: Text(
-                              n == 0
-                                  ? (isContext
-                                      ? l10n.noReference
-                                      : l10n.onScreenOnly)
-                                  : l10n.characterLimit(n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (n) {
-                    if (n == null) return;
-                    if (isContext) {
-                      Prefs().contextChars = n;
-                    } else {
-                      Prefs().prefetchChars = n;
-                    }
-                    setState();
-                  },
-                ),
-                Text(isContext ? l10n.contextScopeHint : l10n.prefetchScopeHint,
-                    style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
-          ),
-        if (Prefs().fullTextTranslateService == TranslateService.ai)
-          TextButton.icon(
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(l10n.fullTextTranslationNotes),
-            onPressed: () async {
-              var notes = Prefs().fullTextTranslationNotes;
-              final saved = await showDialog<String>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text(l10n.fullTextTranslationNotes),
-                  content: TextFormField(
-                    initialValue: notes,
-                    maxLength: 1500,
-                    maxLines: 6,
-                    decoration: InputDecoration(
-                      hintText: l10n.fullTextTranslationNotesHint,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onChanged: (value) => notes = value,
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(l10n.commonCancel),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(context, notes),
-                      child: Text(l10n.commonSave),
-                    ),
-                  ],
-                ),
-              );
-              if (saved != null) Prefs().fullTextTranslationNotes = saved;
-            },
-          ),
-      ],
-    );
-  }
-}
-
-class TranslateServicePicker extends StatelessWidget {
-  const TranslateServicePicker({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: TranslateService.activeValues.length,
-      itemBuilder: (context, index) {
-        final service = TranslateService.activeValues.elementAt(index);
-        return ListTile(
-          title: Text(service.getLabel(context)),
-          onTap: () {
-            Prefs().translateService = service;
-            Navigator.pop(context);
-          },
-        );
-      },
-    );
-  }
-}
-
-class FullTextTranslateServicePicker extends StatelessWidget {
-  const FullTextTranslateServicePicker({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final services =
-        TranslateService.activeValues.where((s) => !s.isWebView).toList();
-
-    return ListView.builder(
-      itemCount: services.length,
-      itemBuilder: (context, index) => ListTile(
-        title: Text(services[index].getLabel(context)),
-        onTap: () {
-          Prefs().fullTextTranslateService = services[index];
-          Navigator.pop(context);
-        },
-      ),
-    );
-  }
-}
-
-class TranslateLangPicker extends StatelessWidget {
-  const TranslateLangPicker(
-      {super.key, required this.isFrom, this.isWebView = false});
-
-  final bool isFrom;
-  final bool isWebView;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: LangListEnum.values.length,
-      itemBuilder: (context, index) => ListTile(
-        title: Text(LangListEnum.values[index].getNative(context)),
-        subtitle: Text(LangListEnum.values[index].name[0].toUpperCase() +
-            LangListEnum.values[index].name.substring(1)),
-        onTap: () {
-          if (isWebView) {
-            if (isFrom) {
-              Prefs().fullTextTranslateFrom = LangListEnum.values[index];
-            } else {
-              Prefs().fullTextTranslateTo = LangListEnum.values[index];
-            }
+  Widget _scope(BuildContext context, bool reference) {
+    final l = L10n.of(context);
+    final prefs = Prefs();
+    final title = reference ? l.contextScope : l.prefetchScope;
+    final choices = reference
+        ? const [0, 480, 1200, 2400, 6000]
+        : const [0, 600, 1000, 2400, 6000];
+    final current = reference ? prefs.contextChars : prefs.prefetchChars;
+    return AnxDropdownButton<int>(
+        value: current,
+        title: title,
+        label: title,
+        prefix: _ScopeIcon(level: choices.indexOf(current)),
+        helper: reference ? l.contextScopeHint : l.prefetchScopeHint,
+        items: [
+          for (final (index, n) in choices.indexed)
+            DropdownItem(
+                value: n,
+                icon: _ScopeIcon(level: index),
+                badge: index == 2 ? l.settingsAiProviderDefault : null,
+                label: n == 0
+                    ? (reference ? l.noReference : l.onScreenOnly)
+                    : l.characterLimit(n)),
+        ],
+        onChanged: (n) {
+          if (n == null) return;
+          if (reference) {
+            prefs.contextChars = n;
           } else {
-            if (isFrom) {
-              Prefs().translateFrom = LangListEnum.values[index];
-            } else {
-              Prefs().translateTo = LangListEnum.values[index];
-            }
+            prefs.prefetchChars = n;
           }
-          Navigator.pop(context);
-        },
+          refresh();
+        });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final l = L10n.of(context);
+    final prefs = Prefs();
+    final service =
+        full ? prefs.fullTextTranslateService : prefs.translateService;
+    final caption = theme.textTheme.bodySmall
+        ?.copyWith(height: 1.5, color: colors.onSurfaceVariant);
+    final languages = [
+      for (final lang in LangListEnum.values)
+        DropdownItem(
+            value: lang,
+            label: lang.getNative(context),
+            keywords: '${lang.name} ${lang.code}'),
+    ];
+    final from = AnxDropdownButton<LangListEnum>(
+        dense: true,
+        title: l.settingsTranslateFrom,
+        value: full ? prefs.fullTextTranslateFrom : prefs.translateFrom,
+        items: languages,
+        onChanged: (lang) {
+          if (lang == null) return;
+          if (full) {
+            prefs.fullTextTranslateFrom = lang;
+          } else {
+            prefs.translateFrom = lang;
+          }
+          refresh();
+        });
+    final to = full
+        ? ShelfChoiceField(
+            dense: true,
+            multiline: true,
+            title: l.fullTextTargetLanguages,
+            text: prefs.fullTextTranslateTargets
+                .map((lang) => lang.nativeName)
+                .join('  ·  '),
+            onTap: () => _chooseTargets(context))
+        : AnxDropdownButton<LangListEnum>(
+            dense: true,
+            title: l.settingsTranslateTo,
+            items: languages.skip(1).toList(),
+            value: prefs.translateTo,
+            onChanged: (lang) {
+              if (lang == null) return;
+              prefs.translateTo = lang;
+              refresh();
+            });
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () async {
+            final next = await showShelfPicker(context,
+                title: l.settingsTranslateCurrentService,
+                value: service,
+                items: [
+                  for (final option in TranslateService.activeValues)
+                    if (!full || !option.isWebView)
+                      DropdownItem(
+                          value: option,
+                          label: option.getLabel(context),
+                          icon: Icon(option == TranslateService.ai
+                              ? Icons.auto_awesome_outlined
+                              : option.isWebView
+                                  ? Icons.language_rounded
+                                  : Icons.translate_rounded)),
+                ]);
+            if (!context.mounted || next == null) return;
+            if (full) {
+              prefs.fullTextTranslateService = next;
+            } else {
+              prefs.translateService = next;
+            }
+            refresh();
+          },
+          child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(children: [
+                Flexible(
+                    child: Text(l.settingsTranslateCurrentService,
+                        style: theme.textTheme.titleSmall)),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: Text(service.getLabel(context),
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w600))),
+                const SizedBox(width: 5),
+                Icon(Icons.expand_more_rounded,
+                    color: colors.primary, size: 20),
+              ]))),
+      const SizedBox(height: 6),
+      if (MediaQuery.textScalerOf(context).scale(14) > 22) ...[
+        from,
+        const SizedBox(height: 8),
+        to,
+      ] else
+        Row(children: [
+          Expanded(flex: 4, child: from),
+          Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Icon(Icons.arrow_forward_rounded,
+                  size: 17, color: colors.onSurfaceVariant)),
+          Expanded(flex: full ? 7 : 6, child: to),
+        ]),
+      if (!full) ...[
+        const Divider(height: 26),
+        SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.readingPageAutoTranslateSelection,
+                style: theme.textTheme.titleSmall),
+            subtitle: Text(l.underlineTranslationTip, style: caption),
+            value: prefs.autoTranslateSelection,
+            onChanged: (v) {
+              prefs.autoTranslateSelection = v;
+              refresh();
+            }),
+      ] else ...[
+        const Divider(height: 32),
+        _scope(context, false),
+        if (service == TranslateService.ai) ...[
+          const SizedBox(height: 18),
+          _scope(context, true),
+          const SizedBox(height: 10),
+          Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: Text(l.fullTextTranslationNotes),
+                onPressed: () => _editPrompt(context),
+              )),
+        ],
+        const Divider(height: 22),
+        Text(l.fullTextTranslationTip, style: caption),
+      ]
+    ]);
+  }
+
+  Future<void> _editPrompt(BuildContext context) async {
+    final l10n = L10n.of(context);
+    var notes = Prefs().fullTextTranslationNotes;
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.fullTextTranslationNotes),
+        content: TextFormField(
+          initialValue: notes,
+          maxLength: 1500,
+          maxLines: 6,
+          decoration: InputDecoration(
+            hintText: l10n.fullTextTranslationNotesHint,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (value) => notes = value,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, notes),
+            child: Text(l10n.commonSave),
+          ),
+        ],
       ),
     );
+    if (saved != null) Prefs().fullTextTranslationNotes = saved;
+  }
+}
+
+// Four steps encode the size of the request. The first row sends no extra text.
+class _ScopeIcon extends StatelessWidget {
+  const _ScopeIcon({required this.level});
+  final int level;
+  @override
+  Widget build(BuildContext context) {
+    final tint = IconTheme.of(context).color!;
+    if (level <= 0) return const Icon(Icons.article_outlined, size: 21);
+    return SizedBox(
+        width: 21,
+        height: 18,
+        child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (int i = 0; i < 4; i++)
+                Container(
+                    width: 3.5,
+                    height: 6.0 + 4 * i,
+                    decoration: BoxDecoration(
+                        color: i < level ? tint : tint.withValues(alpha: .19),
+                        borderRadius: BorderRadius.circular(2))),
+            ]));
   }
 }
 

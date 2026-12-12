@@ -1,9 +1,9 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/widgets/common/color_picker_sheet.dart';
-import 'package:anx_reader/widgets/delete_confirm.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/widgets/common/color_picker_sheet.dart';
+import 'package:lingoshelf/widgets/delete_confirm.dart';
 import 'package:flutter/material.dart';
-import 'package:anx_reader/utils/color/hash_color.dart';
+import 'package:lingoshelf/utils/color/hash_color.dart';
 
 class TagChip extends StatelessWidget {
   const TagChip({

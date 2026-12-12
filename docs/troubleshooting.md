@@ -1,40 +1,38 @@
-[English](#English)
-[简体中文](#简体中文)
-[Русский](#русский)
+# 故障排查
 
-# English
-## Unable to Import Books
-- Ensure the book format is supported. Please check the supported formats in the [README](../README.md).
-- Ensure the book file is not corrupted. You can try using other readers to confirm if the file is normal.
-- Ensure the file path does not contain special characters (such as spaces, “/”, etc.).
-- Check the device's webview version. If importing books fails, click the bottom right corner of the interface -> Settings -> More Settings -> Advanced -> Logs, scroll down, and in the last few entries, you can see something like `INFO^*^ 2024-08-09 17:51:22.573971^*^ [Webview: Mozilla/5.0 (Linux; Android 13; *** Build/TKQ1.220829.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/128.0.6613.25 Mobile Safari/537.36]:null`, where Chrome/128.0.6613.25 is the webview version. If the version number is relatively low, it may cause import failures. You can try upgrading the webview version.
+以下整理了安装、AI 服务、离线词库、字体下载与 WebDAV 同步中的常见排查步骤。更多配置细节请参考 [使用说明](usage.md)。
 
-## How to Obtain Log Files
-After **reproducing the issue**, click on the bottom right corner of the interface: Settings -> More Settings -> Advanced -> Logs. Click the button in the top right corner to export the log file. Send the log file to the developers to help them better assist you in resolving the issue.
+## 下载链接跳转到词库包
 
-For some issues, you may need to first disable the "Clear logs on startup" option in the "Advanced" interface to export the log file after reproducing the issue.
+仓库发布页同时包含应用安装包和离线词库包，直接访问 `/releases/latest` 时可能会跳转到 `dictionary-packs-v1` 标签。请打开 [所有版本与校验文件](https://github.com/seihn2/lingoshelf/releases) 列表页，找到最新的 LingoShelf Android Beta 发布，下载其中以 `-universal.apk` 结尾的文件并核对旁边的 SHA256 校验值。
 
-# 简体中文
-## 无法导入书籍
+## 安装失败或无法覆盖旧版
 
-- 确保书籍格式支持，请从[README](../README_zh.md)中查看支持的格式。
-- 确保书籍文件没有损坏，可以尝试使用其他阅读器确认文件是否正常。
-- 确保文件路径没有特殊字符(如空格、”/“ 等)。
-- 检查设备 webview 版本，导入书籍失败后，点击界面右下角设置 -> 更多设置 -> 高级 -> 日志，向下滑动，在最后几条中可以看到类似`INFO^*^ 2024-08-09 17:51:22.573971^*^ [Webview: Mozilla/5.0 (Linux; Android 13; *** Build/TKQ1.220829.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/128.0.6613.25 Mobile Safari/537.36]:null` ，其中`Chrome/128.0.6613.25` 为 webview 版本，如果版本号较低，可能会导致导入失败，可以尝试升级到最新 webview 版本。
+- LingoShelf 的应用 ID 为 `com.seihn2.lingoshelf`，与原版 Anx Reader 相互独立，可以在同一台设备上同时安装
+- 只有签名一致的安装包才能直接覆盖更新旧版 LingoShelf。如果之前安装过自行编译的调试包或未签名重签包，请先备份本地数据并卸载，再安装发布版
+- 原版 Anx Reader 的书架不会自动迁入 LingoShelf
 
-## 如何得到日志文件
-在**重现问题后**，点击界面右下角设置 -> 更多设置 -> 高级 -> 日志，点击右上角按钮即可导出日志文件，将日志文件发送给开发者，以便更好地帮助您解决问题。
+## AI 翻译、查词或朗读无响应
 
-部分问题可能需要先关闭“高级”界面的“启动时清空日志”选项，以便在重现问题后导出日志文件。
+- 检查 AI 设置中填写的接口地址、模型名称与自己的 API key 是否正确
+- 确认所用服务商账户仍有可用额度，且当前网络可以正常访问 OpenAI Responses、OpenAI TTS 或你配置的其他服务商
+- 当整页预译超时或单次消耗偏高时，可在设置中分别调低预译字符预算与上下文字符预算
+- AI 译文、长难句拆解、前情提要与语境查词结果均由模型生成，可能出现漏译或误解，可切换模型或重试
 
-# Русский
-## Не удаётся импортировать книги
-- Убедитесь, что формат книги поддерживается. Пожалуйста, проверьте поддерживаемые форматы в [README](../README.md).
-- Проверьте, что файл книги не повреждён. Вы можете попробовать открыть его в других приложениях для чтения, чтобы убедиться, что файл в порядке.
-- Убедитесь, что путь к файлу не содержит специальных символов (например, пробелов, «/» и т.д.).
-- Проверьте версию WebView на устройстве. Если импорт книг не удаётся, нажмите в правом нижнем углу интерфейса: Настройки -> Дополнительные настройки -> Расширенные -> Логи, пролистайте вниз и в последних записях вы увидите что-то вроде `INFO^*^ 2024-08-09 17:51:22.573971^*^ [Webview: Mozilla/5.0 (Linux; Android 13; *** Build/TKQ1.220829.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/128.0.6613.25 Mobile Safari/537.36]:null`, где Chrome/128.0.6613.25 — это версия WebView. Если номер версии низкий, это может вызывать сбои при импорте. Попробуйте обновить WebView до последней версии.
+## 离线词库下载或导入异常
 
-## Как получить файлы логов
-После **повторения проблемы** нажмите в правом нижнем углу интерфейса: Настройки -> Дополнительные настройки -> Расширенные -> Логи. В правом верхнем углу нажмите кнопку экспорта файла лога. Отправьте этот файл разработчикам, чтобы им было легче помочь вам решить проблему.
+- 应用内置的英英、英中、日中、日日、中中词库按需从 GitHub Releases 的 `dictionary-packs-v1` 下载，请确认当前网络可以正常访问 GitHub 下载资源
+- 本地导入仅支持兼容范围内的 MDict 2.x 词库文件。如果导入后词条为空、乱码或报错，通常表示该词库超出了当前兼容范围
 
-Для некоторых проблем может потребоваться сначала отключить опцию "Очистка логов при запуске" в разделе "Расширенные", чтобы после повторения проблемы можно было экспортировать файл логов.
+## 字体下载失败或字样加载慢
+
+- 阅读页中的 样式 → 字体 → 下载字体 内置 10 款中、英、日、法文字体，支持离线预览字样，下载完整字体文件时会联网获取
+- 完整字体优先从 Google Fonts GitHub 获取并执行 SHA256 校验，网络异常时会自动尝试 jsDelivr。如果两者均无法连通，请检查当前网络环境后重试
+- 查看“更多字体”或切换页面时可能会向 `fonts.anxcye.com` 加载外部字体列表与示例，可用性与加载速度取决于该站点及当前网络状况
+
+## WebDAV 同步异常
+
+- 检查自定义 WebDAV 服务器地址、路径权限、用户名与密码是否正确
+- WebDAV 属于可选同步方式，且不承诺全量同步某一类数据。排查同步冲突或重装应用前，请先自行做好本地备份
+
+如果以上步骤仍未解决问题，请按 [问题分类](issue-triage.md) 的指引提交 Issue。返回 [项目首页](../README.md)。

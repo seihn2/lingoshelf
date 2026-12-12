@@ -1,15 +1,16 @@
-import 'package:anx_reader/service/ai/reading_study.dart';
-import 'package:anx_reader/widgets/common/shelf_design.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/service/ai/reading_study.dart';
+import 'package:lingoshelf/widgets/common/shelf_design.dart';
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/dao/vocabulary.dart';
-import 'package:anx_reader/enums/lang_list.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/vocabulary_entry.dart';
-import 'package:anx_reader/service/ai/index.dart';
-import 'package:anx_reader/utils/ai_reasoning_parser.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/dao/vocabulary.dart';
+import 'package:lingoshelf/enums/lang_list.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/vocabulary_entry.dart';
+import 'package:lingoshelf/service/ai/index.dart';
+import 'package:lingoshelf/utils/ai_reasoning_parser.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:langchain_core/chat_models.dart';
@@ -35,19 +36,16 @@ class _VocabularyPageState extends State<VocabularyPage> {
           VocabularyEntry.languageCode(language.code),
     }.toList()
       ..sort();
-    final updated = await showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.vocabularyChangeLanguage),
-        children: [
+    final updated = await showShelfPicker<String>(context,
+        title: l10n.vocabularyChangeLanguage,
+        value: entry.language,
+        items: [
           for (final code in languages)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, code),
-              child: Text(_vocabularyLanguageLabel(code, l10n)),
-            ),
-        ],
-      ),
-    );
+            DropdownItem(
+                value: code,
+                label: _vocabularyLanguageLabel(code, l10n),
+                keywords: code)
+        ]);
     if (!mounted || updated == null || updated == entry.language) return;
     try {
       await vocabularyDao.updateLanguage(entry, updated);
@@ -222,7 +220,7 @@ Skill: $skill
 '''),
         ChatMessage.humanText(jsonEncode({
           'passage': widget.passage,
-          if (activeBookMemory().isNotEmpty) 'bookGlossary':activeBookMemory(),
+          if (activeBookMemory().isNotEmpty) 'bookGlossary': activeBookMemory(),
           if (surroundingText != null && surroundingText.isNotEmpty)
             'surroundingText': surroundingText,
         })),

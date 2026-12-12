@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/toc_item.dart';
-import 'package:anx_reader/providers/book_toc.dart';
-import 'package:anx_reader/providers/current_reading.dart';
-import 'package:anx_reader/service/ai/tools/ai_tool_registry.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/toc_item.dart';
+import 'package:lingoshelf/providers/book_toc.dart';
+import 'package:lingoshelf/providers/current_reading.dart';
+import 'package:lingoshelf/service/ai/tools/ai_tool_registry.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'base_tool.dart';

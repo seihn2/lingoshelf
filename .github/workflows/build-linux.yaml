@@ -122,14 +122,14 @@ jobs:
         run: |
           chmod +x scripts/build_linux_appimage.sh
           scripts/build_linux_appimage.sh
-          ls -lh build/linux/Anx-Reader-linux-*.AppImage \
-                 build/linux/Anx-Reader-linux-*.tar.gz
+          ls -lh build/linux/LingoShelf-linux-*.AppImage \
+                 build/linux/LingoShelf-linux-*.tar.gz
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: linux-artifacts
           path: |
-            build/linux/Anx-Reader-linux-*.AppImage
-            build/linux/Anx-Reader-linux-*.tar.gz
+            build/linux/LingoShelf-linux-*.AppImage
+            build/linux/LingoShelf-linux-*.tar.gz
           if-no-files-found: error

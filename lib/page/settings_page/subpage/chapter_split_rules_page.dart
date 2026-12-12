@@ -1,8 +1,8 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/chapter_split_presets.dart';
-import 'package:anx_reader/models/chapter_split_rule.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/chapter_split_presets.dart';
+import 'package:lingoshelf/models/chapter_split_rule.dart';
+import 'package:lingoshelf/widgets/common/container/filled_container.dart';
 import 'package:flutter/material.dart';
 
 class ChapterSplitRulesPage extends StatefulWidget {

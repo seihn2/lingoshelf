@@ -1,7 +1,7 @@
-import 'package:anx_reader/enums/sync_protocol.dart';
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/service/sync/sync_connection_tester.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
+import 'package:lingoshelf/enums/sync_protocol.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/service/sync/sync_connection_tester.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
 import 'package:flutter/material.dart';
 
 class SyncTestHelper {

@@ -1,7 +1,7 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/lang_list.dart';
-import 'package:anx_reader/service/translate/index.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/lang_list.dart';
+import 'package:lingoshelf/service/translate/index.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
 import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
@@ -112,9 +112,13 @@ class _TranslationMenuState extends State<TranslationMenu> {
 
   Widget _langPicker(bool from, {bool add = false}) {
     final current = from ? Prefs().translateFrom : _active;
+    final c = Theme.of(context).colorScheme;
+    bool selected(LangListEnum lang) =>
+        from ? lang == current : _targets.contains(lang);
     final anchor = MenuAnchor(
-      style: const MenuStyle(
-        maximumSize: WidgetStatePropertyAll(Size(300, 330)),
+      style: MenuStyle(
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
+        maximumSize: const WidgetStatePropertyAll(Size(300, 330)),
       ),
       menuChildren: [
         for (final lang in <LangListEnum>{
@@ -130,9 +134,21 @@ class _TranslationMenuState extends State<TranslationMenu> {
               (lang != LangListEnum.auto && (!add || !_targets.contains(lang))))
             PointerInterceptor(
               child: MenuItemButton(
+                style: ButtonStyle(
+                    minimumSize: const WidgetStatePropertyAll(Size(168, 46)),
+                    backgroundColor: selected(lang)
+                        ? WidgetStatePropertyAll(
+                            c.primary.withValues(alpha: .10))
+                        : null,
+                    foregroundColor: selected(lang)
+                        ? WidgetStatePropertyAll(c.primary)
+                        : null,
+                    shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)))),
                 onPressed: () => _select(lang, from: from, add: add),
-                trailingIcon: (from ? lang == current : _targets.contains(lang))
-                    ? const Icon(Icons.check, size: 18)
+                trailingIcon: selected(lang)
+                    ? Icon(Icons.check_circle_rounded,
+                        color: c.primary, size: 19)
                     : null,
                 child: Text(lang.getNative(context)),
               ),

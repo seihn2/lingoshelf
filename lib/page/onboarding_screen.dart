@@ -1,8 +1,9 @@
-import 'package:anx_reader/page/settings_page/appearance.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/page/settings_page/appearance.dart';
 import 'package:flutter/material.dart';
 import 'package:introduction_screen/introduction_screen.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:provider/provider.dart';
 
 /// Onboarding screen for first-time users
@@ -209,38 +210,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline.withAlpha(100),
-              ),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: DropdownButton<String>(
-              isExpanded: true,
-              underline: const SizedBox(),
-              value: languageOptions.any(
-                      (option) => option.values.first == currentLanguageTag)
-                  ? currentLanguageTag
-                  : 'system',
-              onChanged: (String? newValue) {
-                if (newValue != null) {
-                  setState(() {
-                    Prefs().saveLocaleToPrefs(newValue);
-                  });
-                }
-              },
-              items: languageOptions
-                  .map<DropdownMenuItem<String>>((Map<String, String> option) {
-                final displayName = option.keys.first;
-                final languageCode = option.values.first;
-                return DropdownMenuItem<String>(
-                  value: languageCode,
-                  child: Text(displayName),
-                );
-              }).toList(),
-            ),
+          AnxDropdownButton<String>(
+            title: L10n.of(context).settingsAppearanceLanguage,
+            value: languageOptions
+                    .any((option) => option.values.first == currentLanguageTag)
+                ? currentLanguageTag
+                : 'System',
+            onChanged: (String? newValue) {
+              if (newValue != null) {
+                setState(() {
+                  Prefs().saveLocaleToPrefs(newValue);
+                });
+              }
+            },
+            items: languageOptions
+                .map<DropdownItem<String>>((Map<String, String> option) {
+              final displayName = option.keys.first;
+              final languageCode = option.values.first;
+              return DropdownItem<String>(
+                value: languageCode,
+                label: displayName,
+              );
+            }).toList(),
           ),
         ],
       );

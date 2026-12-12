@@ -1,7 +1,7 @@
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/service/tts/base_tts.dart';
-import 'package:anx_reader/service/tts/tts_handler.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/service/tts/base_tts.dart';
+import 'package:lingoshelf/service/tts/tts_handler.dart';
+import 'package:lingoshelf/widgets/common/container/filled_container.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';

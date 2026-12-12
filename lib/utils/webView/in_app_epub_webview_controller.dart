@@ -1,4 +1,4 @@
-import 'package:anx_reader/utils/webView/epub_webview_controller.dart';
+import 'package:lingoshelf/utils/webView/epub_webview_controller.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 class InAppEpubWebViewController implements EpubWebViewController {

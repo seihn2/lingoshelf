@@ -1,15 +1,15 @@
-import 'package:anx_reader/models/book.dart';
+import 'package:lingoshelf/models/book.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:anx_reader/models/ai_provider.dart';
-import 'package:anx_reader/config/shared_preference_provider.dart';
+import 'package:lingoshelf/models/ai_provider.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
 
-import 'package:anx_reader/enums/lang_list.dart';
-import 'package:anx_reader/service/ai/ai_model_service.dart';
-import 'package:anx_reader/service/ai/reading_study.dart';
-import 'package:anx_reader/service/ai/prompt_generate.dart';
-import 'package:anx_reader/service/dictionary/stardict_library.dart';
+import 'package:lingoshelf/enums/lang_list.dart';
+import 'package:lingoshelf/service/ai/ai_model_service.dart';
+import 'package:lingoshelf/service/ai/reading_study.dart';
+import 'package:lingoshelf/service/ai/prompt_generate.dart';
+import 'package:lingoshelf/service/dictionary/stardict_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

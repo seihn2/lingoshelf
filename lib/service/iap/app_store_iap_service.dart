@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:anx_reader/service/iap/base_iap_service.dart';
-import 'package:anx_reader/utils/log/common.dart';
+import 'package:lingoshelf/service/iap/base_iap_service.dart';
+import 'package:lingoshelf/utils/log/common.dart';
 import 'package:asn1lib/asn1lib.dart';
 // import 'package:http/http.dart' as http;
 import 'package:in_app_purchase/in_app_purchase.dart';

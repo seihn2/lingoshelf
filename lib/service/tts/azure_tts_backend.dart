@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/service/tts/models/tts_voice.dart';
-import 'package:anx_reader/service/tts/tts_service.dart';
-import 'package:anx_reader/service/tts/tts_service_provider.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/service/tts/models/tts_voice.dart';
+import 'package:lingoshelf/service/tts/tts_service.dart';
+import 'package:lingoshelf/service/tts/tts_service_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
@@ -88,7 +88,7 @@ class AzureTtsProvider extends TtsServiceProvider {
         'Ocp-Apim-Subscription-Key': key,
         'Content-Type': 'application/ssml+xml',
         'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-        'User-Agent': 'AnxReader',
+        'User-Agent': 'LingoShelf',
       },
       body: _createSsml(text, resolvedVoice, rate, pitch),
     );
@@ -103,7 +103,7 @@ class AzureTtsProvider extends TtsServiceProvider {
 
   String _createSsml(String text, String voice, double rate, double pitch) {
     // Azure rate: relative value, e.g. +0.00%
-    // AnxReader rate: likely 0.5 to 2.0 range.
+    // LingoShelf rate: likely 0.5 to 2.0 range.
     // Need to convert rate/pitch to SSML format if needed.
     // Simple implementation for now.
 
@@ -115,7 +115,7 @@ class AzureTtsProvider extends TtsServiceProvider {
     String rateStr = ratePercent >= 0 ? "+$ratePercent%" : "$ratePercent%";
 
     // Convert pitch (0.5 ~ 2.0 typically)
-    // Similar logic? Let's assume AnxReader passes standard 1.0 float base.
+    // Similar logic? Let's assume LingoShelf passes standard 1.0 float base.
     // If pitch comes from Prefs().ttsPitch which is double.
     int pitchPercent = ((pitch - 1.0) * 100).toInt();
     String pitchStr = pitchPercent >= 0 ? "+$pitchPercent%" : "$pitchPercent%";

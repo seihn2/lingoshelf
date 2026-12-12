@@ -1,16 +1,16 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/utils/env_var.dart';
-import 'package:anx_reader/widgets/common/anx_segmented_button.dart';
-import 'package:anx_reader/widgets/settings/settings_title.dart';
-import 'package:anx_reader/widgets/settings/simple_dialog.dart';
-import 'package:anx_reader/widgets/settings/theme_mode.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/utils/env_var.dart';
+import 'package:lingoshelf/widgets/common/anx_segmented_button.dart';
+import 'package:lingoshelf/widgets/settings/settings_title.dart';
+import 'package:lingoshelf/widgets/settings/theme_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:provider/provider.dart';
-import 'package:anx_reader/widgets/settings/settings_section.dart';
-import 'package:anx_reader/widgets/settings/settings_tile.dart';
-import 'package:anx_reader/enums/bookshelf_folder_style.dart';
+import 'package:lingoshelf/widgets/settings/settings_section.dart';
+import 'package:lingoshelf/widgets/settings/settings_tile.dart';
+import 'package:lingoshelf/enums/bookshelf_folder_style.dart';
 
 const List<Map<String, String>> languageOptions = [
   {'system': 'System'},
@@ -273,16 +273,19 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
   }
 }
 
-void showLanguagePickerDialog(BuildContext context) {
-  final title = L10n.of(context).settingsAppearanceLanguage;
-  final saveToPrefs = Prefs().saveLocaleToPrefs;
-
-  final children = languageOptions.map((e) {
-    final key = e.keys.first;
-    final value = e[key]!;
-    return dialogOption(key, value, saveToPrefs);
-  }).toList();
-  showSimpleDialog(title, saveToPrefs, children);
+Future<void> showLanguagePickerDialog(BuildContext context) async {
+  final locale = Prefs().locale;
+  final selected = await showShelfPicker<String>(context,
+      title: L10n.of(context).settingsAppearanceLanguage,
+      value: locale?.toLanguageTag() ?? 'System',
+      items: [
+        for (final entry in languageOptions)
+          DropdownItem(
+              value: entry.values.first,
+              label: entry.keys.first,
+              keywords: entry.values.first)
+      ]);
+  if (selected != null) Prefs().saveLocaleToPrefs(selected);
 }
 
 Future<void> showColorPickerDialog(BuildContext context) async {

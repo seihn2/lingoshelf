@@ -1,9 +1,9 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/utils/get_current_language_code.dart';
-import 'package:anx_reader/widgets/markdown/styled_markdown.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/utils/get_current_language_code.dart';
+import 'package:lingoshelf/widgets/markdown/styled_markdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:anx_reader/utils/log/common.dart';
+import 'package:lingoshelf/utils/log/common.dart';
 
 /// Changelog screen for showing app updates
 /// Displays version history and new features

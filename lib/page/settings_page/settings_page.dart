@@ -1,4 +1,4 @@
-import 'package:anx_reader/widgets/settings/settings_title.dart';
+import 'package:lingoshelf/widgets/settings/settings_title.dart';
 import 'package:flutter/material.dart';
 
 class SettingsPageBuilder extends StatelessWidget {

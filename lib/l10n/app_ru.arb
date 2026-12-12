@@ -497,7 +497,7 @@
   "replacementFailed": "Ошибка замены",
   "replacementFailedContent": "Ошибка проверки базы данных после замены, автоматически восстановлена предыдущая версия. Ваши данные в безопасности.",
   "syncUnknownError": "Ошибка синхронизации",
-  "onboardingWelcomeTitle": "Вас приветствует \nAnx Reader",
+  "onboardingWelcomeTitle": "Вас приветствует \nLingoShelf",
   "onboardingWelcomeBody": "Крутая читалка электронных книг с ИИ и синхронизацией между платформами.",
   "onboardingAppearanceTitle": "Настройте чтение под себя",
   "onboardingAppearanceBody": "Настройте язык, цвета темы и режим электронной бумаги: «Настройки» → «Оформление».",

@@ -1,5 +1,5 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/widgets/common/shelf_design.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/widgets/common/shelf_design.dart';
 import 'package:flutter/material.dart';
 
 class StatisticsTips extends StatelessWidget {

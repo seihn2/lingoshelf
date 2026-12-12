@@ -1,35 +1,36 @@
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
 import 'dart:async';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/hint_key.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/models/ai_provider.dart';
-import 'package:anx_reader/providers/ai_chat.dart';
-import 'package:anx_reader/providers/ai_history.dart';
-import 'package:anx_reader/providers/ai_providers.dart';
-import 'package:anx_reader/service/ai/ai_services.dart';
-import 'package:anx_reader/service/ai/ai_history.dart';
-import 'package:anx_reader/service/ai/index.dart';
-import 'package:anx_reader/utils/env_var.dart';
-import 'package:anx_reader/utils/toast/common.dart';
-import 'package:anx_reader/utils/ai_reasoning_parser.dart';
-import 'package:anx_reader/widgets/ai/model_picker_dialog.dart';
-import 'package:anx_reader/widgets/ai/tool_step_tile.dart';
-import 'package:anx_reader/widgets/ai/tool_tiles/apply_book_tags_step_tile.dart';
-import 'package:anx_reader/widgets/ai/tool_tiles/mindmap_step_tile.dart';
-import 'package:anx_reader/widgets/ai/tool_tiles/organize_bookshelf_step_tile.dart';
-import 'package:anx_reader/widgets/common/anx_button.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
-import 'package:anx_reader/widgets/delete_confirm.dart';
-import 'package:anx_reader/widgets/markdown/styled_markdown.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/hint_key.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/models/ai_provider.dart';
+import 'package:lingoshelf/providers/ai_chat.dart';
+import 'package:lingoshelf/providers/ai_history.dart';
+import 'package:lingoshelf/providers/ai_providers.dart';
+import 'package:lingoshelf/service/ai/ai_services.dart';
+import 'package:lingoshelf/service/ai/ai_history.dart';
+import 'package:lingoshelf/service/ai/index.dart';
+import 'package:lingoshelf/utils/env_var.dart';
+import 'package:lingoshelf/utils/toast/common.dart';
+import 'package:lingoshelf/utils/ai_reasoning_parser.dart';
+import 'package:lingoshelf/widgets/ai/model_picker_dialog.dart';
+import 'package:lingoshelf/widgets/ai/tool_step_tile.dart';
+import 'package:lingoshelf/widgets/ai/tool_tiles/apply_book_tags_step_tile.dart';
+import 'package:lingoshelf/widgets/ai/tool_tiles/mindmap_step_tile.dart';
+import 'package:lingoshelf/widgets/ai/tool_tiles/organize_bookshelf_step_tile.dart';
+import 'package:lingoshelf/widgets/common/anx_button.dart';
+import 'package:lingoshelf/widgets/common/container/filled_container.dart';
+import 'package:lingoshelf/widgets/delete_confirm.dart';
+import 'package:lingoshelf/widgets/markdown/styled_markdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:langchain_core/chat_models.dart';
 
-import 'package:anx_reader/models/ai_quick_prompt_chip.dart';
+import 'package:lingoshelf/models/ai_quick_prompt_chip.dart';
 
 class AiChatStream extends ConsumerStatefulWidget {
   const AiChatStream({
@@ -567,34 +568,24 @@ class AiChatStreamState extends ConsumerState<AiChatStream> {
     final currentProvider = _currentProvider(enabledProviders);
     final selectedId = Prefs().selectedAiService;
 
-    var aiService = PopupMenuButton<String>(
-      enabled: !_isStreaming,
-      onSelected: _onProviderSelected,
-      itemBuilder: (context) {
-        return enabledProviders.map((provider) {
-          final isSelected = provider.id == selectedId;
-          final label = _modelLabel(provider);
-          final logo = _providerLogo(provider);
-          return PopupMenuItem<String>(
-            value: provider.id,
-            child: Row(
-              children: [
-                if (logo != null) logo else const SizedBox(width: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    label.isNotEmpty
-                        ? '${provider.title} · $label'
-                        : provider.title,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (isSelected) const Icon(Icons.check, size: 16),
-              ],
-            ),
-          );
-        }).toList(growable: false);
-      },
+    final aiService = InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: _isStreaming || enabledProviders.isEmpty
+          ? null
+          : () async {
+              final selected = await showShelfPicker<String>(context,
+                  title: L10n.of(context).settingsAiServices,
+                  value: currentProvider?.id ?? selectedId,
+                  items: [
+                    for (final provider in enabledProviders)
+                      DropdownItem(
+                          value: provider.id,
+                          label: provider.title,
+                          subtitle: _modelLabel(provider),
+                          icon: _providerLogo(provider))
+                  ]);
+              if (mounted && selected != null) _onProviderSelected(selected);
+            },
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

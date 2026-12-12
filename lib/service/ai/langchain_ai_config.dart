@@ -1,4 +1,4 @@
-import 'package:anx_reader/enums/ai_reasoning_effort.dart';
+import 'package:lingoshelf/enums/ai_reasoning_effort.dart';
 import 'dart:convert';
 
 import 'package:langchain_anthropic/langchain_anthropic.dart';
@@ -6,7 +6,7 @@ import 'package:langchain_core/chat_models.dart';
 import 'package:langchain_core/prompts.dart';
 import 'package:langchain_google/langchain_google.dart';
 import 'package:langchain_openai/langchain_openai.dart';
-import 'package:anx_reader/service/ai/ai_model_service.dart';
+import 'package:lingoshelf/service/ai/ai_model_service.dart';
 
 /// Normalized configuration for LangChain-backed chat providers.
 class LangchainAiConfig {

@@ -1,18 +1,18 @@
 import 'dart:math' as math;
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/page/reading_page.dart';
-import 'package:anx_reader/widgets/context_menu/excerpt_menu.dart';
-import 'package:anx_reader/widgets/context_menu/reader_note_menu.dart';
-import 'package:anx_reader/widgets/context_menu/search_menu.dart';
-import 'package:anx_reader/widgets/context_menu/translation_menu.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/page/reading_page.dart';
+import 'package:lingoshelf/widgets/context_menu/excerpt_menu.dart';
+import 'package:lingoshelf/widgets/context_menu/reader_note_menu.dart';
+import 'package:lingoshelf/widgets/context_menu/search_menu.dart';
+import 'package:lingoshelf/widgets/context_menu/translation_menu.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
-import 'package:anx_reader/dao/book_note.dart';
-import 'package:anx_reader/models/book_note.dart';
+import 'package:lingoshelf/dao/book_note.dart';
+import 'package:lingoshelf/models/book_note.dart';
 
 Future<void> showContextMenu(
   BuildContext context,

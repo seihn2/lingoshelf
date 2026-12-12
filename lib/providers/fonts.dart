@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:anx_reader/providers/font_list.dart';
-import 'package:anx_reader/utils/get_path/get_base_path.dart';
-import 'package:anx_reader/utils/get_path/get_temp_dir.dart';
+import 'package:lingoshelf/providers/font_list.dart';
+import 'package:lingoshelf/utils/get_path/get_base_path.dart';
+import 'package:lingoshelf/utils/get_path/get_temp_dir.dart';
+import 'package:lingoshelf/service/reading_fonts.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -89,9 +90,13 @@ class FontDownloads extends _$FontDownloads {
 
   Future<void> startDownload(RemoteFontModel font) async {
     final fontId = font.id;
+    if (state[fontId]?.status == DownloadStatus.downloading) return;
+    final pick = readingFonts.where((f) => f.id == fontId).firstOrNull;
     final tempDir = await getAnxTempDir();
     final fontDir = getFontDir();
-    final dio = Dio();
+    final dio = Dio(BaseOptions(
+        connectTimeout: const Duration(seconds: 20),
+        receiveTimeout: const Duration(seconds: 45)));
 
     if (!fontDir.existsSync()) {
       fontDir.createSync(recursive: true);
@@ -99,7 +104,8 @@ class FontDownloads extends _$FontDownloads {
 
     for (final filePath in font.files) {
       final fileName = filePath.split('/').last;
-      final tempFilePath = '${tempDir.path}/$fileName';
+      final tempFilePath =
+          '${tempDir.path}/${DateTime.now().microsecondsSinceEpoch}-$fileName';
       final finalFilePath = '${fontDir.path}${Platform.pathSeparator}$fileName';
 
       final knownFileSize = font.size;
@@ -118,57 +124,58 @@ class FontDownloads extends _$FontDownloads {
       };
 
       try {
-        await dio.download(
-          '$fontBaseUrl$filePath',
-          tempFilePath,
-          cancelToken: cancelToken,
-          options: Options(
-            headers: {
-              HttpHeaders.acceptEncodingHeader: 'identity',
-            },
-          ),
-          lengthHeader: 'Content-Length',
-          onReceiveProgress: (received, total) {
-            if (total == -1) {
-              total = knownFileSize;
-            }
+        Future<void> fetch(String url) async {
+          await dio.download(
+            url,
+            tempFilePath,
+            cancelToken: cancelToken,
+            options: Options(
+              headers: {
+                HttpHeaders.acceptEncodingHeader: 'identity',
+              },
+            ),
+            lengthHeader: 'Content-Length',
+            onReceiveProgress: (received, total) {
+              if (total == -1) {
+                total = knownFileSize;
+              }
 
-            if (total != -1) {
-              final progress = received / total;
-              state = {
-                ...state,
-                fontId: state[fontId]!.copyWith(progress: progress)
-              };
-            }
-          },
-        );
+              if (total > 0 && !cancelToken.isCancelled) {
+                final progress = (received / total).clamp(0.0, 1.0);
+                state = {
+                  ...state,
+                  fontId: state[fontId]!.copyWith(progress: progress)
+                };
+              }
+            },
+          );
+        }
 
         final tempFile = File(tempFilePath);
-        if (await tempFile.exists()) {
-          final finalFile = File(finalFilePath);
-          if (await finalFile.exists()) {
-            await finalFile.delete();
+        if (pick != null) {
+          if (fileName != pick.fileName)
+            throw const FormatException('Invalid font path');
+          try {
+            await fetch(pick.url);
+          } on DioException {
+            if (cancelToken.isCancelled) return;
+            await fetch(pick.mirror);
           }
-
-          final finalDirectory = Directory(finalFilePath.substring(
-              0, finalFilePath.lastIndexOf(Platform.pathSeparator)));
-          if (!await finalDirectory.exists()) {
-            await finalDirectory.create(recursive: true);
-          }
-
-          await tempFile.copy(finalFilePath);
-          await tempFile.delete();
-
-          state = {
-            ...state,
-            fontId: state[fontId]!.copyWith(
-              status: DownloadStatus.completed,
-              progress: 1.0,
-            )
-          };
+          if (!await pick.verify(tempFile))
+            throw const FormatException('Font verification failed');
+        } else {
+          await fetch('$fontBaseUrl$filePath');
         }
+        if (cancelToken.isCancelled) return;
+        await tempFile.copy(finalFilePath);
+        state = {
+          ...state,
+          fontId: state[fontId]!
+              .copyWith(status: DownloadStatus.completed, progress: 1.0)
+        };
+        ref.invalidate(fontListProvider);
       } catch (e) {
-        if (e is DioException && e.type == DioExceptionType.cancel) {
+        if (cancelToken.isCancelled) {
           return;
         }
 
@@ -179,9 +186,10 @@ class FontDownloads extends _$FontDownloads {
             error: e.toString(),
           )
         };
+        return;
       } finally {
-        // refresh font list
-        ref.watch(fontListProvider.notifier).refresh();
+        final temp = File(tempFilePath);
+        if (await temp.exists()) await temp.delete();
       }
     }
   }
@@ -207,7 +215,9 @@ class FontDownloads extends _$FontDownloads {
 
   void cancelDownload(String fontId) {
     final download = state[fontId];
-    if (download != null && download.status == DownloadStatus.downloading) {
+    if (download != null &&
+        (download.status == DownloadStatus.downloading ||
+            download.status == DownloadStatus.paused)) {
       download.cancelToken?.cancel('Download canceled');
       state = {
         ...state,

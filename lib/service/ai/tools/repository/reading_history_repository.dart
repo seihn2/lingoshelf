@@ -1,8 +1,8 @@
-import 'package:anx_reader/dao/book.dart';
-import 'package:anx_reader/dao/reading_time.dart';
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/models/reading_time.dart';
-import 'package:anx_reader/utils/date/convert_seconds.dart';
+import 'package:lingoshelf/dao/book.dart';
+import 'package:lingoshelf/dao/reading_time.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/models/reading_time.dart';
+import 'package:lingoshelf/utils/date/convert_seconds.dart';
 
 class ReadingHistoryRecord {
   ReadingHistoryRecord({

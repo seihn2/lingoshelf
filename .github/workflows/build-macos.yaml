@@ -50,15 +50,15 @@ jobs:
           mkdir -p "LingoShelf"
           cp -r "LingoShelf.app" "LingoShelf/LingoShelf.app"
           ln -s /Applications "LingoShelf/Applications"
-          hdiutil create -volname "LingoShelf" -srcfolder "LingoShelf" -ov -format UDZO Anx-Reader-${{ inputs.version }}.dmg
-          ditto -c -k --keepParent "LingoShelf.app" "Anx-Reader-${{ inputs.version }}.zip"
+          hdiutil create -volname "LingoShelf" -srcfolder "LingoShelf" -ov -format UDZO LingoShelf-${{ inputs.version }}.dmg
+          ditto -c -k --keepParent "LingoShelf.app" "LingoShelf-${{ inputs.version }}.zip"
 
       - name: Rename builds
         run: |
           cd build
           mkdir -p macos
-          mv macos/Build/Products/Release/Anx-Reader-${{ inputs.version }}.dmg macos/Anx-Reader-macos-${{ inputs.version }}.dmg
-          mv macos/Build/Products/Release/Anx-Reader-${{ inputs.version }}.zip macos/Anx-Reader-macos-${{ inputs.version }}.zip
+          mv macos/Build/Products/Release/LingoShelf-${{ inputs.version }}.dmg macos/LingoShelf-macos-${{ inputs.version }}.dmg
+          mv macos/Build/Products/Release/LingoShelf-${{ inputs.version }}.zip macos/LingoShelf-macos-${{ inputs.version }}.zip
         shell: bash
 
       - name: Upload artifacts

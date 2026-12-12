@@ -1,8 +1,8 @@
-import 'package:anx_reader/dao/base_dao.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/models/read_theme.dart';
-import 'package:anx_reader/utils/toast/common.dart';
+import 'package:lingoshelf/dao/base_dao.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/models/read_theme.dart';
+import 'package:lingoshelf/utils/toast/common.dart';
 
 class ThemeDao extends BaseDao {
   ThemeDao();

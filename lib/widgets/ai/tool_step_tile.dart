@@ -1,8 +1,8 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/service/ai/tools/ai_tool_registry.dart';
-import 'package:anx_reader/utils/ai_reasoning_parser.dart';
-import 'package:anx_reader/widgets/ai/tool_tiles/tool_tile_base.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/service/ai/tools/ai_tool_registry.dart';
+import 'package:lingoshelf/utils/ai_reasoning_parser.dart';
+import 'package:lingoshelf/widgets/ai/tool_tiles/tool_tile_base.dart';
+import 'package:lingoshelf/widgets/common/container/filled_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:anx_reader/service/dictionary/stardict_format.dart';
-import 'package:anx_reader/service/dictionary/stardict_library.dart';
+import 'package:lingoshelf/service/dictionary/stardict_format.dart';
+import 'package:lingoshelf/service/dictionary/stardict_library.dart';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;

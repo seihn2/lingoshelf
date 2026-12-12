@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:anx_reader/utils/platform_utils.dart';
-import 'package:anx_reader/utils/webView/epub_webview_controller.dart';
-import 'package:anx_reader/utils/webView/in_app_epub_webview_controller.dart';
-import 'package:anx_reader/utils/webView/linux_epub_webview.dart';
+import 'package:lingoshelf/utils/platform_utils.dart';
+import 'package:lingoshelf/utils/webView/epub_webview_controller.dart';
+import 'package:lingoshelf/utils/webView/in_app_epub_webview_controller.dart';
+import 'package:lingoshelf/utils/webView/linux_epub_webview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 

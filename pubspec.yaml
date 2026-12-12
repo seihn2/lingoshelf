@@ -1,8 +1,9 @@
-name: anx_reader
-description: "An e-book reader."
+name: lingoshelf
+description: "LingoShelf — multilingual EPUB reading, translation and offline dictionaries."
+repository: https://github.com/seihn2/lingoshelf
 publish_to: 'none'
 
-version: 1.15.0+6357
+version: 1.15.0+6358
 
 environment:
   sdk: '>=3.5.2 <4.0.0'
@@ -94,6 +95,7 @@ dependencies:
   http: ^1.3.0
   web_socket_channel: ^3.0.2
   crypto: ^3.0.6
+  flutter_svg: ^2.0.17
   audioplayers: ^6.4.0
   in_app_purchase: ^3.2.1
   asn1lib: ^1.6.2
@@ -183,6 +185,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/reading_fonts/
     - assets/fonts/SourceHanSerifSC-Regular.otf
     - pubspec.yaml
     - assets/foliate-js/index.html

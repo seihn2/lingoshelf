@@ -1,19 +1,20 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/providers/tts_providers.dart';
-import 'package:anx_reader/service/tts/models/tts_voice.dart';
-import 'package:anx_reader/service/tts/online_tts.dart';
-import 'package:anx_reader/service/tts/system_tts.dart';
-import 'package:anx_reader/service/tts/tts_factory.dart';
-import 'package:anx_reader/service/tts/tts_handler.dart';
-import 'package:anx_reader/service/tts/tts_service.dart' as tts_svc;
-import 'package:anx_reader/utils/get_current_language_code.dart';
-import 'package:anx_reader/utils/log/common.dart';
-import 'package:anx_reader/widgets/common/anx_button.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
-import 'package:anx_reader/widgets/settings/service_config_form.dart';
-import 'package:anx_reader/widgets/settings/settings_section.dart';
-import 'package:anx_reader/widgets/settings/settings_tile.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/providers/tts_providers.dart';
+import 'package:lingoshelf/service/tts/models/tts_voice.dart';
+import 'package:lingoshelf/service/tts/online_tts.dart';
+import 'package:lingoshelf/service/tts/system_tts.dart';
+import 'package:lingoshelf/service/tts/tts_factory.dart';
+import 'package:lingoshelf/service/tts/tts_handler.dart';
+import 'package:lingoshelf/service/tts/tts_service.dart' as tts_svc;
+import 'package:lingoshelf/utils/get_current_language_code.dart';
+import 'package:lingoshelf/utils/log/common.dart';
+import 'package:lingoshelf/widgets/common/anx_button.dart';
+import 'package:lingoshelf/widgets/common/container/filled_container.dart';
+import 'package:lingoshelf/widgets/settings/service_config_form.dart';
+import 'package:lingoshelf/widgets/settings/settings_section.dart';
+import 'package:lingoshelf/widgets/settings/settings_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -425,25 +426,22 @@ class _NarrateSettingsState extends ConsumerState<NarrateSettings>
   Widget _buildServiceSelection(String currentServiceId) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: DropdownButtonFormField<String>(
-        initialValue: currentServiceId,
-        decoration: InputDecoration(
-          labelText: L10n.of(context).settingsNarrateTtsService,
-          border: OutlineInputBorder(),
-        ),
+      child: AnxDropdownButton<String>(
+        value: currentServiceId,
+        title: L10n.of(context).settingsNarrateTtsService,
+        label: L10n.of(context).settingsNarrateTtsService,
         items: [
-          DropdownMenuItem(
+          DropdownItem(
               value: 'system',
-              child: Text(L10n.of(context).settingsNarrateSystemTts)),
-          DropdownMenuItem(
+              label: L10n.of(context).settingsNarrateSystemTts),
+          DropdownItem(
               value: 'aliyun',
-              child: Text(L10n.of(context).settingsNarrateAliyunTts)),
-          DropdownMenuItem(
-              value: 'azure',
-              child: Text(L10n.of(context).settingsNarrateAzureTts)),
-          DropdownMenuItem(
+              label: L10n.of(context).settingsNarrateAliyunTts),
+          DropdownItem(
+              value: 'azure', label: L10n.of(context).settingsNarrateAzureTts),
+          DropdownItem(
               value: 'openai',
-              child: Text(L10n.of(context).settingsNarrateOpenAiTts)),
+              label: L10n.of(context).settingsNarrateOpenAiTts),
         ],
         onChanged: (value) async {
           if (value != null && value != currentServiceId) {

@@ -29,7 +29,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "com.anxcye.anx_reader"
+    namespace "com.seihn2.lingoshelf"
     // compileSdk flutter.compileSdkVersion
     compileSdk 36
     ndkVersion flutter.ndkVersion

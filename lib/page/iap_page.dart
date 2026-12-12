@@ -1,10 +1,10 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/iap_state.dart';
-import 'package:anx_reader/service/iap/iap_service.dart';
-import 'package:anx_reader/providers/iap.dart';
-import 'package:anx_reader/utils/log/common.dart';
-import 'package:anx_reader/utils/platform_utils.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/iap_state.dart';
+import 'package:lingoshelf/service/iap/iap_service.dart';
+import 'package:lingoshelf/providers/iap.dart';
+import 'package:lingoshelf/utils/log/common.dart';
+import 'package:lingoshelf/utils/platform_utils.dart';
+import 'package:lingoshelf/widgets/common/container/filled_container.dart';
 // import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -137,7 +137,7 @@ class IAPPage extends ConsumerWidget {
                         child: Text(L10n.of(context).aboutPrivacyPolicy),
                         onPressed: () async {
                           launchUrl(
-                            Uri.parse('https://anx.anxcye.com/privacy.html'),
+                            Uri.parse('https://github.com/seihn2/lingoshelf/blob/main/docs/privacy.md'),
                             mode: LaunchMode.externalApplication,
                           );
                         },
@@ -146,7 +146,7 @@ class IAPPage extends ConsumerWidget {
                         child: Text(L10n.of(context).aboutTermsOfUse),
                         onPressed: () async {
                           launchUrl(
-                            Uri.parse('https://anx.anxcye.com/terms.html'),
+                            Uri.parse('https://github.com/seihn2/lingoshelf/blob/main/docs/terms.md'),
                             mode: LaunchMode.externalApplication,
                           );
                         },

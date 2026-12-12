@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/ai_reasoning_effort.dart';
-import 'package:anx_reader/models/ai_provider.dart';
-import 'package:anx_reader/providers/ai_providers.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/ai_reasoning_effort.dart';
+import 'package:lingoshelf/models/ai_provider.dart';
+import 'package:lingoshelf/providers/ai_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_annotation/json_annotation.dart';

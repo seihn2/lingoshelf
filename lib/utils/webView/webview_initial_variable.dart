@@ -1,8 +1,8 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/models/book_style.dart';
-import 'package:anx_reader/models/read_theme.dart';
-import 'package:anx_reader/utils/js/convert_dart_color_to_js.dart';
-import 'package:anx_reader/utils/webView/epub_webview_controller.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/models/book_style.dart';
+import 'package:lingoshelf/models/read_theme.dart';
+import 'package:lingoshelf/utils/js/convert_dart_color_to_js.dart';
+import 'package:lingoshelf/utils/webView/epub_webview_controller.dart';
 
 Future<void> webviewInitialVariable(
   EpubWebViewController controller,

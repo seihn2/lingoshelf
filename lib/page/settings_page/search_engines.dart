@@ -1,11 +1,12 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/search_display_mode.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/service/search/search_engine.dart';
-import 'package:anx_reader/utils/toast/common.dart';
-import 'package:anx_reader/widgets/settings/settings_section.dart';
-import 'package:anx_reader/widgets/settings/settings_tile.dart';
-import 'package:anx_reader/widgets/settings/settings_title.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/search_display_mode.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/service/search/search_engine.dart';
+import 'package:lingoshelf/utils/toast/common.dart';
+import 'package:lingoshelf/widgets/settings/settings_section.dart';
+import 'package:lingoshelf/widgets/settings/settings_tile.dart';
+import 'package:lingoshelf/widgets/settings/settings_title.dart';
 import 'package:flutter/material.dart';
 
 class SearchEnginesSetting extends StatefulWidget {
@@ -52,13 +53,13 @@ class _SearchEnginesSettingState extends State<SearchEnginesSetting> {
             title: Text(L10n.of(context).searchDefaultEngine),
             tiles: [
               SettingsTile(
-                title: DropdownButton<String>(
-                  isExpanded: true,
+                title: AnxDropdownButton<String>(
+                  title: L10n.of(context).searchDefaultEngine,
                   value: Prefs().selectedSearchEngineId,
                   items: Prefs().allSearchEngines.map((engine) {
-                    return DropdownMenuItem<String>(
+                    return DropdownItem<String>(
                       value: engine.id,
-                      child: Text(engine.name),
+                      label: engine.name,
                     );
                   }).toList(),
                   onChanged: (value) {

@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/page/settings_page/developer/developer_options_page.dart';
-import 'package:anx_reader/utils/env_var.dart';
-import 'package:anx_reader/utils/toast/common.dart';
-import 'package:anx_reader/widgets/settings/link_icon.dart';
-import 'package:anx_reader/utils/check_update.dart';
-import 'package:anx_reader/widgets/settings/show_donate_dialog.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/page/settings_page/developer/developer_options_page.dart';
+import 'package:lingoshelf/utils/env_var.dart';
+import 'package:lingoshelf/utils/toast/common.dart';
+import 'package:lingoshelf/widgets/settings/link_icon.dart';
+import 'package:lingoshelf/utils/check_update.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -139,13 +138,6 @@ Future<void> openAboutDialog() async {
                   ListTile(
                       title: Text(L10n.of(context).aboutCheckForUpdates),
                       onTap: () => checkUpdate(true)),
-                if (EnvVar.enableDonation)
-                  ListTile(
-                    title: Text(L10n.of(context).appDonate),
-                    onTap: () {
-                      showDonateDialog(context);
-                    },
-                  ),
                 ListTile(
                   title: Text(L10n.of(context).appLicense),
                   onTap: () {
@@ -161,7 +153,7 @@ Future<void> openAboutDialog() async {
                   onTap: () {
                     launchUrl(
                       Uri.parse(
-                          'https://github.com/Anxcye/anx-reader/graphs/contributors'),
+                          'https://github.com/seihn2/lingoshelf/graphs/contributors'),
                       mode: LaunchMode.externalApplication,
                     );
                   },
@@ -170,7 +162,7 @@ Future<void> openAboutDialog() async {
                   title: Text(L10n.of(context).aboutPrivacyPolicy),
                   onTap: () async {
                     launchUrl(
-                      Uri.parse('https://anx.anxcye.com/privacy'),
+                      Uri.parse('https://github.com/seihn2/lingoshelf/blob/main/docs/privacy.md'),
                       mode: LaunchMode.externalApplication,
                     );
                   },
@@ -179,7 +171,7 @@ Future<void> openAboutDialog() async {
                   title: Text(L10n.of(context).aboutTermsOfUse),
                   onTap: () async {
                     launchUrl(
-                      Uri.parse('https://anx.anxcye.com/terms'),
+                      Uri.parse('https://github.com/seihn2/lingoshelf/blob/main/docs/terms.md'),
                       mode: LaunchMode.externalApplication,
                     );
                   },
@@ -188,22 +180,12 @@ Future<void> openAboutDialog() async {
                   title: Text(L10n.of(context).aboutHelp),
                   onTap: () async {
                     launchUrl(
-                      Uri.parse('https://anx.anxcye.com/docs'),
+                      Uri.parse('https://github.com/seihn2/lingoshelf/blob/main/docs/usage.md'),
                       mode: LaunchMode.externalApplication,
                     );
                   },
                 ),
                 const Divider(),
-                if (EnvVar.showBeian) ...[
-                  GestureDetector(
-                    onTap: () {
-                      launchUrl(Uri.parse('https://beian.miit.gov.cn/'),
-                          mode: LaunchMode.externalApplication);
-                    },
-                    child: const Text('闽ICP备2025091402号-1A'),
-                  ),
-                  const Divider(),
-                ],
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -214,42 +196,14 @@ Future<void> openAboutDialog() async {
                             IonIcons.earth,
                             color: Theme.of(context).colorScheme.secondary,
                           ),
-                          url: 'https://anx.anxcye.com',
+                          url: 'https://github.com/seihn2/lingoshelf/releases',
                           mode: LaunchMode.externalApplication),
                       linkIcon(
                           icon: Icon(
                             IonIcons.logo_github,
                             color: Theme.of(context).colorScheme.secondary,
                           ),
-                          url: 'https://github.com/seihn2/anx-reader',
-                          mode: LaunchMode.externalApplication),
-                      if (EnvVar.showTelegramLink)
-                        linkIcon(
-                            icon: Icon(
-                              Icons.telegram,
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                            url: 'https://t.me/AnxReader',
-                            mode: LaunchMode.externalApplication),
-                      linkIcon(
-                          icon: Image.asset(
-                            'assets/images/xiaohongshu.png',
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
-                          url:
-                              'https://www.xiaohongshu.com/user/profile/5d403f3e00000000100151ff',
-                          mode: LaunchMode.externalApplication),
-                      linkIcon(
-                          icon: Padding(
-                            padding: const EdgeInsets.all(4.0),
-                            child: Image.asset(
-                              'assets/images/qq.png',
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                          ),
-                          // qq group url is so crazy
-                          url:
-                              'http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=8BYItJOMz4RCQJoHAAei7FV-nGB0iT8O&authKey=MD6a7gI%2FENiMr32rQRTLx2BpzTaa1wO9Qfmhx9ETcaLS%2FdcOFeptvVH9FWfvUpL2&noverify=0&group_code=1042905699',
+                          url: 'https://github.com/seihn2/lingoshelf',
                           mode: LaunchMode.externalApplication),
                     ],
                   ),

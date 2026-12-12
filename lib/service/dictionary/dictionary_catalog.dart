@@ -62,7 +62,7 @@ enum DictionaryPack {
   String get filename => 'lingoshelf-$id.zip';
   Uri get downloadUrl => Uri.https(
     'github.com',
-    '/seihn2/anx-reader/releases/download/dictionary-packs-v1/$filename',
+    '/seihn2/lingoshelf/releases/download/dictionary-packs-v1/$filename',
   );
   int get downloadBytes => _packChecksums[id]!.bytes;
   String get sha256Hex => _packChecksums[id]!.sha256;

@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/utils/log/common.dart';
-import 'package:anx_reader/utils/platform_utils.dart';
-import 'package:anx_reader/utils/webView/epub_webview_controller.dart';
-import 'package:anx_reader/utils/webView/in_app_epub_webview_controller.dart';
-import 'package:anx_reader/utils/webView/linux_epub_webview.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/utils/log/common.dart';
+import 'package:lingoshelf/utils/platform_utils.dart';
+import 'package:lingoshelf/utils/webView/epub_webview_controller.dart';
+import 'package:lingoshelf/utils/webView/in_app_epub_webview_controller.dart';
+import 'package:lingoshelf/utils/webView/linux_epub_webview.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 

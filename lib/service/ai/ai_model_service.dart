@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:anx_reader/models/ai_provider.dart';
+import 'package:lingoshelf/models/ai_provider.dart';
 import 'package:http/http.dart' as http;
 
 Uri openAiApiBaseUrl(String url) {

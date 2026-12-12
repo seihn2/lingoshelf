@@ -1,3 +1,9 @@
+## 1.15.0+6358
+- Browse ten reading fonts by language and style, preview offline and download individually.
+- Choose translation ranges, languages, models and reading settings in redesigned pickers.
+- 新增 10 款阅读字体，按语种、衬线和无衬线筛选，离线预览，按需下载。
+- 重新设计翻译范围、语种、模型和阅读设置的选择框，长列表支持搜索。
+
 ## 1.15.0+6357
 - Add languages to the selection toolbar and switch between translations on demand.
 - Study a sentence in stages, explore phrases, or save terminology in the current book.

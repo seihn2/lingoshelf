@@ -1,15 +1,15 @@
-import 'package:anx_reader/widgets/common/shelf_design.dart';
-import 'package:anx_reader/page/vocabulary_page.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/page/book_notes_page.dart';
-import 'package:anx_reader/providers/notes_page_current_book.dart';
-import 'package:anx_reader/providers/notes_statistics.dart';
-import 'package:anx_reader/utils/date/convert_seconds.dart';
-import 'package:anx_reader/widgets/bookshelf/book_cover.dart';
-import 'package:anx_reader/widgets/common/container/filled_container.dart';
-import 'package:anx_reader/widgets/highlight_digit.dart';
-import 'package:anx_reader/widgets/tips/notes_tips.dart';
+import 'package:lingoshelf/widgets/common/shelf_design.dart';
+import 'package:lingoshelf/page/vocabulary_page.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/page/book_notes_page.dart';
+import 'package:lingoshelf/providers/notes_page_current_book.dart';
+import 'package:lingoshelf/providers/notes_statistics.dart';
+import 'package:lingoshelf/utils/date/convert_seconds.dart';
+import 'package:lingoshelf/widgets/bookshelf/book_cover.dart';
+import 'package:lingoshelf/widgets/common/container/filled_container.dart';
+import 'package:lingoshelf/widgets/highlight_digit.dart';
+import 'package:lingoshelf/widgets/tips/notes_tips.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

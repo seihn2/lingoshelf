@@ -1,4 +1,4 @@
-package com.anxcye.anx_reader
+package com.seihn2.lingoshelf
 
 import android.content.pm.PackageManager
 import android.content.Intent
@@ -51,6 +51,6 @@ class MainActivity : AudioServiceActivity() {
     }
 
     companion object {
-        private const val INSTALL_INFO_CHANNEL = "com.anxcye.anx_reader/install_info"
+        private const val INSTALL_INFO_CHANNEL = "com.seihn2.lingoshelf/install_info"
     }
 }

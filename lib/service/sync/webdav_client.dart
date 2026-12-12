@@ -1,13 +1,13 @@
 import 'dart:io' as io;
 
-import 'package:anx_reader/models/remote_file.dart';
-import 'package:anx_reader/service/sync/sync_client_base.dart';
-import 'package:anx_reader/utils/get_path/get_temp_dir.dart';
-import 'package:anx_reader/utils/log/common.dart';
-import 'package:anx_reader/utils/platform_utils.dart';
+import 'package:lingoshelf/models/remote_file.dart';
+import 'package:lingoshelf/service/sync/sync_client_base.dart';
+import 'package:lingoshelf/utils/get_path/get_temp_dir.dart';
+import 'package:lingoshelf/utils/log/common.dart';
+import 'package:lingoshelf/utils/platform_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
-import 'package:anx_reader/config/shared_preference_provider.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:webdav_client/webdav_client.dart';
 
 class WebdavClient extends SyncClientBase {

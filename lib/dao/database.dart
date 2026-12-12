@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:anx_reader/utils/get_path/get_cache_dir.dart';
-import 'package:anx_reader/utils/platform_utils.dart';
+import 'package:lingoshelf/utils/get_path/get_cache_dir.dart';
+import 'package:lingoshelf/utils/platform_utils.dart';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/dao/book.dart';
-import 'package:anx_reader/service/book.dart';
-import 'package:anx_reader/utils/get_path/get_base_path.dart';
-import 'package:anx_reader/utils/get_path/databases_path.dart';
-import 'package:anx_reader/utils/log/common.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/dao/book.dart';
+import 'package:lingoshelf/service/book.dart';
+import 'package:lingoshelf/utils/get_path/get_base_path.dart';
+import 'package:lingoshelf/utils/get_path/databases_path.dart';
+import 'package:lingoshelf/utils/log/common.dart';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

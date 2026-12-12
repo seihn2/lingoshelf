@@ -1,7 +1,8 @@
+import 'package:lingoshelf/service/reading_fonts.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
 
 Map<String, int> fontCache = {
   'en': 1033,
@@ -9,6 +10,10 @@ Map<String, int> fontCache = {
 };
 
 String getFontNameFromFile(File file) {
+  final basename = file.uri.pathSegments.last;
+  for (final font in readingFonts) {
+    if (font.fileName == basename) return font.name;
+  }
   Uint8List fontData = file.readAsBytesSync();
 
   int? nameTableOffset = _getNameTableOffset(fontData);

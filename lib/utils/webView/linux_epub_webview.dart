@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:anx_reader/utils/webView/epub_webview_controller.dart';
+import 'package:lingoshelf/utils/webView/epub_webview_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_cef/webview_cef.dart' as cef;

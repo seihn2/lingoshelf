@@ -1,19 +1,19 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/excerpt_share_template.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/font_model.dart';
-import 'package:anx_reader/providers/font_list.dart';
-import 'package:anx_reader/utils/get_path/get_temp_dir.dart';
-import 'package:anx_reader/utils/log/common.dart';
-import 'package:anx_reader/utils/save_img.dart';
-import 'package:anx_reader/utils/share_file.dart';
-import 'package:anx_reader/utils/toast/common.dart';
-import 'package:anx_reader/widgets/book_share/excerpt_share_card.dart';
-import 'package:anx_reader/widgets/icon_and_text.dart';
-import 'package:anx_reader/widgets/show_loading.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/excerpt_share_template.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/font_model.dart';
+import 'package:lingoshelf/providers/font_list.dart';
+import 'package:lingoshelf/utils/get_path/get_temp_dir.dart';
+import 'package:lingoshelf/utils/log/common.dart';
+import 'package:lingoshelf/utils/save_img.dart';
+import 'package:lingoshelf/utils/share_file.dart';
+import 'package:lingoshelf/utils/toast/common.dart';
+import 'package:lingoshelf/widgets/book_share/excerpt_share_card.dart';
+import 'package:lingoshelf/widgets/icon_and_text.dart';
+import 'package:lingoshelf/widgets/show_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -137,7 +137,7 @@ class _ExcerptShareBottomSheetState
     SmartDialog.dismiss();
     if (imageData == null) return;
 
-    final fileName = 'AnxReader_${widget.bookTitle.replaceAll(' ', '_')}';
+    final fileName = 'LingoShelf_${widget.bookTitle.replaceAll(' ', '_')}';
     await SaveImg.downloadImg(imageData, 'png', fileName);
   }
 

@@ -1,7 +1,8 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/ai_provider.dart';
-import 'package:anx_reader/service/ai/ai_model_service.dart';
-import 'package:anx_reader/widgets/common/anx_button.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/ai_provider.dart';
+import 'package:lingoshelf/service/ai/ai_model_service.dart';
+import 'package:lingoshelf/widgets/common/anx_button.dart';
 import 'package:flutter/material.dart';
 
 /// A dialog that lets the user either type a model name manually or pick one
@@ -38,6 +39,7 @@ class _ModelPickerDialog extends StatefulWidget {
 class _ModelPickerDialogState extends State<_ModelPickerDialog> {
   late TextEditingController _controller;
   List<String>? _fetchedModels;
+  String _query = '';
   bool _isFetching = false;
   String? _fetchError;
 
@@ -98,89 +100,94 @@ class _ModelPickerDialogState extends State<_ModelPickerDialog> {
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
-    final models = (_fetchedModels?.isNotEmpty ?? false)
+    final available = (_fetchedModels?.isNotEmpty ?? false)
         ? _fetchedModels!
         : modelSuggestions(widget.provider.protocol, widget.provider.url);
 
+    final models =
+        available.where((id) => id.toLowerCase().contains(_query)).toList();
+    final c = theme.colorScheme;
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       title: Text(l10n.aiModelSwitchTitle),
-      contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+      contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       content: SizedBox(
-        width: double.maxFinite,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Manual input row
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: InputDecoration(
-                      labelText: l10n.aiModelEnterManually,
-                      border: const OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    autofocus: false,
-                  ),
-                ),
-                if (_canFetch) ...[
-                  const SizedBox(width: 8),
-                  AnxButton(
-                    onPressed: _isFetching ? null : _fetchModels,
-                    isLoading: _isFetching,
-                    child: Text(l10n.settingsAiProviderFetchModels),
-                  ),
-                ],
-              ],
-            ),
-
-            // Error message
-            if (_fetchError != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  _fetchError!,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.error),
-                ),
-              ),
-
-            // Fetched model list
-            if (models.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 12, bottom: 4),
-                child: Text(
-                  (_fetchedModels?.isNotEmpty ?? false)
-                      ? l10n.aiModelOrSelectBelow
-                      : l10n.builtinModels,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: models.length,
-                  itemBuilder: (context, index) {
-                    final modelId = models[index];
-                    final isSelected = _controller.text == modelId;
-                    return ListTile(
-                      dense: true,
-                      title: Text(modelId),
-                      selected: isSelected,
-                      selectedColor: theme.colorScheme.primary,
-                      onTap: () {
-                        setState(() => _controller.text = modelId);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+          width: 440,
+          child: CustomScrollView(
+              shrinkWrap: true,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverToBoxAdapter(
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TextField(
+                                  controller: _controller,
+                                  onChanged: (value) => setState(() =>
+                                      _query = value.trim().toLowerCase()),
+                                  decoration: InputDecoration(
+                                      labelText: l10n.aiModelEnterManually,
+                                      filled: true,
+                                      fillColor:
+                                          c.onSurface.withValues(alpha: .05),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          borderSide: BorderSide.none),
+                                      suffixIcon: IconButton(
+                                          icon: const Icon(Icons.clear_rounded),
+                                          tooltip:
+                                              MaterialLocalizations.of(context)
+                                                  .deleteButtonTooltip,
+                                          onPressed: () {
+                                            _controller.clear();
+                                            setState(() => _query = '');
+                                          }))),
+                              if (_canFetch)
+                                Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: AnxButton(
+                                        onPressed:
+                                            _isFetching ? null : _fetchModels,
+                                        isLoading: _isFetching,
+                                        child: Text(l10n
+                                            .settingsAiProviderFetchModels))),
+                              if (_fetchError != null)
+                                Text(_fetchError!,
+                                    style: theme.textTheme.bodySmall
+                                        ?.copyWith(color: c.error)),
+                              if (available.isNotEmpty)
+                                Padding(
+                                    padding: const EdgeInsets.only(
+                                        top: 14, bottom: 6),
+                                    child: Text(
+                                        models.isEmpty
+                                            ? l10n.pickerNoMatches
+                                            : (_fetchedModels?.isNotEmpty ??
+                                                    false)
+                                                ? l10n.aiModelOrSelectBelow
+                                                : l10n.builtinModels,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                                color: c.onSurfaceVariant))),
+                            ]))),
+                SliverList.builder(
+                    itemCount: models.length,
+                    itemBuilder: (context, index) {
+                      final modelId = models[index];
+                      return ShelfOptionRow(
+                          label: modelId,
+                          selected: _controller.text == modelId,
+                          onTap: () {
+                            FocusScope.of(context).unfocus();
+                            setState(() {
+                              _controller.text = modelId;
+                            });
+                          });
+                    }),
+              ])),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),

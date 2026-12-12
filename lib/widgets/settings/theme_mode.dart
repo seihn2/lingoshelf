@@ -1,6 +1,6 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/utils/theme_mode_to_string.dart';
-import 'package:anx_reader/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/utils/theme_mode_to_string.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:flutter/material.dart';
 
 class ChangeThemeMode extends StatefulWidget {

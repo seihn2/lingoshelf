@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/service/ai/index.dart';
-import 'package:anx_reader/service/ai/reading_study.dart';
-import 'package:anx_reader/utils/ai_reasoning_parser.dart';
-import 'package:anx_reader/widgets/markdown/styled_markdown.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/service/ai/index.dart';
+import 'package:lingoshelf/service/ai/reading_study.dart';
+import 'package:lingoshelf/utils/ai_reasoning_parser.dart';
+import 'package:lingoshelf/widgets/markdown/styled_markdown.dart';
 import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 

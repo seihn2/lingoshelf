@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:anx_reader/service/tts/openai_realtime_tts.dart';
+import 'package:lingoshelf/service/tts/openai_realtime_tts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

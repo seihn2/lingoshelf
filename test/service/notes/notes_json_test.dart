@@ -1,6 +1,6 @@
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/models/book_note.dart';
-import 'package:anx_reader/service/notes/notes_json.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/models/book_note.dart';
+import 'package:lingoshelf/service/notes/notes_json.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Book _book({

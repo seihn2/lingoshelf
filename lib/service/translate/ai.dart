@@ -1,12 +1,12 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/enums/lang_list.dart';
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/service/ai/prompt_generate.dart';
-import 'package:anx_reader/service/ai/index.dart';
-import 'package:anx_reader/service/config/config_item.dart';
-import 'package:anx_reader/service/translate/index.dart';
-import 'package:anx_reader/widgets/ai/ai_stream.dart';
-import 'package:anx_reader/utils/ai_reasoning_parser.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/enums/lang_list.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/service/ai/prompt_generate.dart';
+import 'package:lingoshelf/service/ai/index.dart';
+import 'package:lingoshelf/service/config/config_item.dart';
+import 'package:lingoshelf/service/translate/index.dart';
+import 'package:lingoshelf/widgets/ai/ai_stream.dart';
+import 'package:lingoshelf/utils/ai_reasoning_parser.dart';
 import 'package:flutter/material.dart';
 
 class AiTranslateProvider extends TranslateServiceProvider {

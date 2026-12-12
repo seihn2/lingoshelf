@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:anx_reader/models/vocabulary_entry.dart';
-import 'package:anx_reader/service/dictionary/verb_forms.dart';
+import 'package:lingoshelf/models/vocabulary_entry.dart';
+import 'package:lingoshelf/service/dictionary/verb_forms.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html;
 

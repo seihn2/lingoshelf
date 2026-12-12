@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/page/reading_page.dart';
-import 'package:anx_reader/service/ai/prompt_generate.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/page/reading_page.dart';
+import 'package:lingoshelf/service/ai/prompt_generate.dart';
 import 'package:langchain_core/chat_models.dart';
 
 String memoryKey(Book book) =>

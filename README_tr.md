@@ -1,158 +1,43 @@
-[English](README.md) | **Türkçe** | [简体中文](README_zh.md) | [Русский](README_RU.md)
+# LingoShelf
 
-<br>
+[简体中文](README.md) · [English](README_en.md) · [Русский](README_RU.md) · [Türkçe](README_tr.md)
 
-<p align="center">
-  <img src="./docs/images/Anx-logo.jpg" alt="Anx-logo" width="100" />
-</p>
-<h1 align="center">Anx Reader</h1>
-<p align="center"><a href="https://trendshift.io/repositories/10329" target="_blank"><img src="https://trendshift.io/api/badge/repositories/10329" alt="Anxcye%2Fanx-reader | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a></p>
+LingoShelf, sözlükler ve yapay zeka araçlarıyla yabancı dilde EPUB kitapları derinlemesine okumak için geliştirilmiş açık kaynaklı bir Android okuyucusudur. Japonca bir romanda furigana açabilir ya da İngilizce bir kitap okurken bilmediğiniz kelimelere bakıp uzun cümleleri okuma sayfasından ayrılmadan inceleyebilirsiniz.
 
-<p align="center">
-  <a href="https://github.com/Anxcye/anx-reader#platform-support"><img src="https://img.shields.io/badge/platform-windows%20%7C%20macos%20%7C%20iOS%20%7C%20Android-lightgrey" alt="Platformlar"></a>
-  <a href="https://github.com/Anxcye/anx-reader#supported-formats"><img src="https://img.shields.io/badge/formats-epub%20%7C%20fb2%20%7C%20mobi%20%7C%20txt%20%7C%20azw3%20%7C%20pdf-brightgreen" alt="Desteklenen Formatlar"></a>
-</p>
+[Android Beta 6 İndir](https://github.com/seihn2/lingoshelf/releases/download/lingoshelf-android-beta.6/LingoShelf-1.15.0-beta.6-android-universal.apk) · [Tüm Sürümler ve Doğrulama Dosyaları](https://github.com/seihn2/lingoshelf/releases)
 
-<p align="center">
-  <a href="https://github.com/Anxcye/anx-reader/releases/latest"><img src="https://img.shields.io/github/v/release/anxcye/anx-reader" alt="En Son Sürüm"></a>
-  <a href="https://github.com/Anxcye/anx-reader/releases"><img src="https://img.shields.io/github/v/release/anxcye/anx-reader?include_prereleases" alt="Ön Sürüm"></a>
-  <a href="https://github.com/Anxcye/anx-reader/blob/main/LICENSE"><img src="https://img.shields.io/github/license/anxcye/anx-reader" alt="Lisans" ></a>
-  <a href="https://github.com/Anxcye/anx-reader/releases"><img src="https://img.shields.io/github/downloads/anxcye/anx-reader/total" alt="İndirmeler"></a>
-  <a href="https://hellogithub.com/repository/819a2b3050204451bed552a8812114e5" target="_blank"><img src="https://abroad.hellogithub.com/v1/widgets/recommend.svg?rid=819a2b3050204451bed552a8812114e5&claim_uid=WBA1XOQirm2GRqs&theme=small" alt="Öne Çıkan｜HelloGitHub"/></a>
-  <a href="https://github.com/anxcye/anx-reader/stargazers"><img src="https://img.shields.io/github/stars/anxcye/anx-reader" alt="Yıldızlar"></a>
-</p>
+## Özellikler
 
-Anx Reader, kitap severler için özenle hazırlanmış bir e-kitap okuma uygulamasıdır. Güçlü yapay zeka yetenekleri ve geniş format desteğiyle okuma deneyimini daha akıllı ve odaklı hâle getirir. Modern arayüz tasarımıyla, saf okuma keyfini sunmayı hedefliyoruz.
+### Okuma ve Yazı Tipleri
 
+- EPUB okuma ve Japonca furigana desteği
+- Japonca, Çince, İngilizce ve Fransızca için çevrimdışı önizlemeli ve isteğe bağlı indirilebilen 10 serif ve sans-serif yazı tipi
+- Uygulama genelinde birleşik seçim kutuları ve uzun listelerde arama desteği
 
-![](./docs/images/main.jpg)
+### Çeviri ve Paralel Okuma
 
+- İsteğe bağlı çoklu dil geçişli seçili metin çevirisi
+- Ön çeviri ve bağlam için ayrı karakter bütçesi sunan tam metin paralel çeviri
 
-| Özellik | Detaylar | Durum |
-| --- | --- | --- |
-| Format Desteği | EPUB/MOBI/AZW3/FB2/TXT/PDF formatları tam destekli | ✅ |
-| Platformlar Arası Senkronizasyon | Android/iOS/macOS/Windows desteği<br>Kitapları, notları ve okuma ilerlemesini WebDAV üzerinden senkronize edin | ✅ |
-| AI Asistanı | Rafları okuma ilerlemesine ve tona göre düzenler<br>Derin anlayış için zihin haritaları oluşturur<br>İhtiyaca göre AI sözlük ve çeviri sağlar<br>Bakış açısı analizi ve özetler üretir | ✅ |
-| Özelleştirilebilir Okuma Deneyimi | Harf, satır, paragraf ve kenar boşluklarını ayarlayın<br>Yazı tipi boyutu, stili ve kalınlığını seçin<br>Temaları, arka planları, hizalamayı ve stilleri özelleştirin | ✅ |
-| Not Alanı | Çeşitli renk/stil hazır ayarları<br>Zamana veya bölüme göre sıralama, renge göre filtreleme<br>TXT/Markdown/CSV olarak dışa aktarma<br>Paylaşılabilir, özenle tasarlanmış kartlar oluşturma | ✅ |
-| Okuma Analizleri | Okuma süresini takip edin<br>Günlük/haftalık/aylık/yıllık istatistikleri görüntüleyin<br>Okuma alışkanlıklarını gösteren ısı haritası | ✅ |
-| Gelişmiş Özellikler | Çok sesli, hız, ton ve uyku zamanlayıcılı TTS<br>Yan yana görünümle tam kitap çevirisi<br>Kitapları bulutta saklayıp gerektiğinde indirin<br>Basitleştirilmiş/Geleneksel Çince arasında tek dokunuşla geçiş | ✅ |
-| OPDS Katalogları | Yerleşik OPDS desteği ve özel katalog yönetimi | 🛠️ Çalışılıyor |
+### Yapay Zeka ve Kelime Defteri
 
+- Bağlam içi yapay zeka sözlük araması, seçilen maddeleri kelime defterine ekleme ve dile göre filtreleme
+- Uzun cümle analizi, ifade açıklaması, aşamalı çeviri, önceki olay özeti, kitap bazlı terim belleği ve özel yapay zeka becerileri
+- OpenAI Responses desteği ve isteğe bağlı OpenAI TTS seslendirme
 
-<table border="1">
-  <tr>
-    <th>İşletim Sistemi</th>
-    <th>Kaynak</th>
-  </tr>
-  <tr>
-    <td>iOS</td>
-    <td>
-      <a href="https://apps.apple.com/app/anx-reader/id6743196413" target="_blank">
-        <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="App Store" height="45"/>
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td>macOS</td>
-    <td>
-      <a href="https://apps.apple.com/app/anx-reader/id6743196413" target="_blank"><img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-mac-app-store.svg" alt="Mac App Store" height="45"/></a>
-      <a href="https://github.com/Anxcye/anx-reader/releases/latest" target="_blank"><img src="https://github.com/user-attachments/assets/cf61e197-d756-4606-a8ad-fb591f79fdfc" alt="GitHub" height="45"/></a>
-    </td>
-  </tr>
-  <tr>
-    <td>Windows</td>
-    <td>
-      <a href="https://github.com/Anxcye/anx-reader/releases/latest" target="_blank">
-        <img src="https://github.com/user-attachments/assets/cf61e197-d756-4606-a8ad-fb591f79fdfc" alt="GitHub" height="45"/>
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td>Android</td>
-    <td>
-      <a href="https://github.com/Anxcye/anx-reader/releases/latest" target="_blank">
-        <img src="https://github.com/user-attachments/assets/cf61e197-d756-4606-a8ad-fb591f79fdfc" alt="GitHub" height="45"/>
-      </a>
-      <a href="https://f-droid.org/packages/com.anxcye.anx_reader" target="_blank">
-        <img src="./docs/get-it-on.png" alt="Get it on F-Droid" height="45" />
-      </a>
-    </td>
-  </tr>
-</table>
+### Çevrimdışı Sözlükler ve Eşitleme
 
+- İsteğe bağlı indirilebilen beş çevrimdışı sözlük (EN-EN, EN-ZH, JA-ZH, JA-JA, ZH-ZH) ve uyumlu yerel MDict 2.x içe aktarma
+- İsteğe bağlı WebDAV eşitleme
 
-## Topluluk Projeleri
-Aşağıdaki projeler topluluk tarafından geliştirilmekte olup resmi olarak desteklenmemektedir. Bu projelere ilişkin sorunlar veya geri bildirimler için lütfen ilgili proje sahipleriyle iletişime geçin.
+## Android Kurulumu
 
-**Calibre Eklentisi** [anx-reader-calibre-plugin](https://github.com/ptbsare/anx-reader-calibre-plugin)
+Yukarıdaki doğrudan bağlantıyı kullanabilir ya da [Tüm Sürümler ve Doğrulama Dosyaları](https://github.com/seihn2/lingoshelf/releases) sayfasından en güncel `LingoShelf Android Beta` sürümüne giderek `-universal.apk` ile biten dosyayı indirebilir ve yanındaki SHA256 değerini doğrulayabilirsiniz.
 
-Calibre içinden ANX Reader e-kitap kütüphanenizi doğrudan yönetmenizi sağlayan bir eklenti. Özellikle kitaplığını NAS üzerinde merkezileştirmek isteyen kullanıcılar için faydalıdır.
+Uygulama kimliği `com.seihn2.lingoshelf` olarak tanımlıdır. Aynı imzaya sahip paket eski LingoShelf kurulumunun üzerine doğrudan kurulabilir ve uygulama orijinal Anx Reader ile yan yana çalışabilir. Orijinal Anx Reader kitaplığı otomatik olarak aktarılmaz.
 
-**Web Kütüphane Yöneticisi** [anx-calibre-manager](https://github.com/ptbsare/anx-calibre-manager)
+## Kaynak ve Bağlantılar
 
-Calibre entegrasyonu ve ANX Reader cihazları için WebDAV sunucu işlevleri sunan modern bir web uygulaması.
+LingoShelf, [Anx Reader](https://github.com/Anxcye/anx-reader) 1.15.0 Beta 3 sürümü temel alınarak bağımsız biçimde sürdürülür ve kaynak projenin resmi sürümü değildir. Anxcye MIT telif hakkı ile üçüncü taraf yazı tipi ve sözlüklerin kendi lisansları [LICENSE](LICENSE) kapsamında korunur.
 
-
-## Bir Sorunla Karşılaştım, Ne Yapmalıyım?
-- [Sorun Giderme](./docs/troubleshooting.md#English) bölümünü kontrol edin.
-- Bir [sorun bildirin](https://github.com/Anxcye/anx-reader/issues/new/choose); en kısa sürede yanıtlayacağız.
-
-Telegram Grubu: [https://t.me/AnxReader](https://t.me/AnxReader)
-
-QQ Grubu: 1042905699
-
-### Ekran Görüntüleri
-| ![](./docs/images/wide1.png) | ![](./docs/images/wide2.png) |
-| :------------------------------: | :----------------------------: |
-|   ![](./docs/images/wide3.png)   |  ![](./docs/images/wide4.png)  |
-|   ![](./docs/images/wide5.png)   |  ![](./docs/images/wide6.png)  |
-|   ![](./docs/images/wide7.png)   |  ![](./docs/images/wide8.png)  |
-
-
-| ![](./docs/images/mobile1.png) | ![](./docs/images/mobile2.png) | ![](./docs/images/mobile3.png) |
-| :----------------------------: | :----------------------------: | :----------------------------: |
-| ![](./docs/images/mobile4.png) | ![](./docs/images/mobile5.png) | ![](./docs/images/mobile6.png) |
-| ![](./docs/images/mobile7.png) | ![](./docs/images/mobile8.png) | ![](./docs/images/mobile9.png) |
-
-## Bağışlar
-Anx Reader'ı seviyorsanız projeyi desteklemek için bağış yapmayı düşünebilirsiniz. Bağışlarınız, projeyi sürdürmemize ve geliştirmemize yardımcı olur.
-
-❤️ [Bağış Yap](https://anxcye.com/home/7)
-
-## Derleme
-Anx Reader'ı kaynak kodundan derlemek ister misiniz? Lütfen şu adımları izleyin:
-- [Flutter](https://flutter.dev) kurun.
-- Projeyi klonlayın ve dizine girin.
-- `flutter pub get` komutunu çalıştırın.
-- Çok dilli dosyaları oluşturmak için `flutter gen-l10n` çalıştırın.
-- Riverpod kodunu oluşturmak için `dart run build_runner build --delete-conflicting-outputs` çalıştırın.
-- Uygulamayı başlatmak için `flutter run` komutunu çalıştırın.
-
-Flutter sürüm uyumsuzluklarıyla karşılaşabilirsiniz. Detaylar için [Flutter dokümantasyonuna](https://flutter.dev/docs/get-started/install) bakın.
-
-
-## Kod imzalama politikası
-- Katkıda bulunanlar ve gözden geçirenler: [Members ekibi](https://github.com/anxcye/anx-reader/graphs/contributors)
-- Onaylayıcılar: [Owners](https://github.com/anxcye)
-- [Gizlilik Politikası](https://anx.anxcye.com/privacy.html)
-- [Hizmet Şartları](https://anx.anxcye.com/terms.html)
-
-### Sponsorlar
-| ![signpath](https://signpath.org/assets/favicon-50x50.png) | Windows'ta ücretsiz kod imzalama [SignPath.io](https://about.signpath.io/) tarafından sağlanır, sertifika [SignPath Foundation](https://signpath.org/) tarafından temin edilir |
-|------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-
-
-## Lisans
-Bu proje [MIT Lisansı](./LICENSE) ile lisanslanmıştır.
-
-Sürüm 1.1.4'ten itibaren, Anx Reader projesinin açık kaynak lisansı MIT Lisansından GNU Genel Kamu Lisansı sürüm 3 (GPLv3) olarak değiştirilmiştir.
-
-Sürüm 1.2.6'dan sonra seçim ve vurgulama özelliği yeniden yazılmış ve açık kaynak lisansı GPL-3.0 Lisansından MIT Lisansına dönmüştür. Tüm katkıda bulunanlar bu değişikliği kabul etmiştir (#116).
-
-## Teşekkürler
-[foliate-js](https://github.com/johnfactotum/foliate-js), MIT lisanslıdır ve e-kitap görüntüleyici olarak kullanılmaktadır. Böylesine harika bir proje sunduğu için yazara teşekkür ederiz.
-
-[foliate](https://github.com/johnfactotum/foliate), GPL-3.0 lisanslıdır; seçim ve vurgulama özelliği bu projeden ilham almıştır. Ancak 1.2.6 sürümünden beri bu özellik yeniden yazılmıştır.
-
-Ve birçok [diğer açık kaynak proje](./pubspec.yaml); katkıda bulunan tüm yazarlara teşekkürler.
+Ana sayfa için [README.md](README.md), İngilizce sürüm için [README_en.md](README_en.md), kullanım ve gizlilik notları için [docs/usage.md](docs/usage.md) ile [docs/privacy.md](docs/privacy.md) dosyalarına bakabilirsiniz.

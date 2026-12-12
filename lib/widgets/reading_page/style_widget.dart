@@ -1,23 +1,24 @@
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
 import 'dart:io';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/book_style.dart';
-import 'package:anx_reader/models/font_model.dart';
-import 'package:anx_reader/page/reading_page.dart';
-import 'package:anx_reader/page/settings_page/subpage/fonts.dart';
-import 'package:anx_reader/service/book_player/book_player_server.dart';
-import 'package:anx_reader/service/font.dart';
-import 'package:anx_reader/utils/font_parser.dart';
-import 'package:anx_reader/utils/get_path/get_base_path.dart';
-import 'package:anx_reader/widgets/icon_and_text.dart';
-import 'package:anx_reader/widgets/reading_page/more_settings/more_settings.dart';
-import 'package:anx_reader/widgets/reading_page/widget_title.dart';
-import 'package:anx_reader/dao/theme.dart';
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/models/read_theme.dart';
-import 'package:anx_reader/page/book_player/epub_player.dart';
-import 'package:anx_reader/widgets/reading_page/widgets/bgimg_selector.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/book_style.dart';
+import 'package:lingoshelf/models/font_model.dart';
+import 'package:lingoshelf/page/reading_page.dart';
+import 'package:lingoshelf/page/settings_page/subpage/fonts.dart';
+import 'package:lingoshelf/service/book_player/book_player_server.dart';
+import 'package:lingoshelf/service/font.dart';
+import 'package:lingoshelf/utils/font_parser.dart';
+import 'package:lingoshelf/utils/get_path/get_base_path.dart';
+import 'package:lingoshelf/widgets/icon_and_text.dart';
+import 'package:lingoshelf/widgets/reading_page/more_settings/more_settings.dart';
+import 'package:lingoshelf/widgets/reading_page/widget_title.dart';
+import 'package:lingoshelf/dao/theme.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/models/read_theme.dart';
+import 'package:lingoshelf/page/book_player/epub_player.dart';
+import 'package:lingoshelf/widgets/reading_page/widgets/bgimg_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 
@@ -116,19 +117,8 @@ class StyleWidgetState extends State<StyleWidget> {
         path: 'system',
       ),
     ];
-    // fontDir.listSync().forEach((element) {
-    //   if (element is File) {
-    //     fontList.add(FontModel(
-    //       label: getFontNameFromFile(element),
-    //       name: 'customFont' + ,
-    //       path:
-    //           'http://127.0.0.1:${Server().port}/fonts/${element.path.split('/').last}',
-    //     ));
-    //   }
-    // });
-    // name = 'customFont' + index
-    for (int i = 0; i < fontDir.listSync().length; i++) {
-      File element = fontDir.listSync()[i] as File;
+    final files = fontDir.listSync().whereType<File>();
+    for (final (i, element) in files.indexed) {
       fontList.add(FontModel(
         label: getFontNameFromFile(element),
         name: 'customFont$i',
@@ -141,7 +131,8 @@ class StyleWidgetState extends State<StyleWidget> {
   }
 
   Widget fontAndPageTurn() {
-    FontModel? font = fonts().firstWhere(
+    final available = fonts();
+    final font = available.firstWhere(
         (element) => element.path == Prefs().font.path,
         orElse: () => FontModel(
             label: L10n.of(context).followBook, name: 'book', path: 'book'));
@@ -155,42 +146,35 @@ class StyleWidgetState extends State<StyleWidget> {
       return null;
     }
 
-    return Row(children: [
+    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
       Expanded(
-        child: DropdownMenu<PageTurn>(
-          label: Text(L10n.of(context).readingPagePageTurningMethod),
-          initialSelection: Prefs().pageTurnStyle,
-          expandedInsets: const EdgeInsets.only(right: 5),
-          inputDecorationTheme: InputDecorationTheme(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(50),
-            ),
-          ),
-          onSelected: (PageTurn? value) {
+        child: AnxDropdownButton<PageTurn>(
+          label: L10n.of(context).readingPagePageTurningMethod,
+          title: L10n.of(context).readingPagePageTurningMethod,
+          dense: true,
+          value: Prefs().pageTurnStyle,
+          onChanged: (PageTurn? value) {
             if (value != null) {
-              Prefs().pageTurnStyle = value;
+              setState(() => Prefs().pageTurnStyle = value);
               epubPlayerKey.currentState!.changePageTurnStyle(value);
             }
           },
-          dropdownMenuEntries: PageTurn.values
-              .map((e) => DropdownMenuEntry(
+          items: PageTurn.values
+              .map((e) => DropdownItem(
                     value: e,
                     label: e.getLabel(context),
                   ))
               .toList(),
         ),
       ),
+      const SizedBox(width: 10),
       Expanded(
-        child: DropdownMenu<FontModel>(
-          label: Text(L10n.of(context).font),
-          expandedInsets: const EdgeInsets.only(left: 5),
-          initialSelection: font,
-          inputDecorationTheme: InputDecorationTheme(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(50),
-            ),
-          ),
-          onSelected: (FontModel? font) async {
+        child: AnxDropdownButton<FontModel>(
+          label: L10n.of(context).font,
+          title: L10n.of(context).font,
+          value: font,
+          dense: true,
+          onChanged: (FontModel? font) async {
             if (font == null) return;
             if (font.name == 'newFont') {
               widget.hideAppBarAndBottomBar(false);
@@ -206,14 +190,14 @@ class StyleWidgetState extends State<StyleWidget> {
               return;
             } else {
               epubPlayerKey.currentState!.changeFont(font);
-              Prefs().font = font;
+              setState(() => Prefs().font = font);
             }
           },
-          dropdownMenuEntries: fonts()
-              .map((font) => DropdownMenuEntry(
+          items: available
+              .map((font) => DropdownItem(
                     value: font,
                     label: font.label,
-                    leadingIcon: leadingIcon(font.name),
+                    icon: leadingIcon(font.name),
                   ))
               .toList(),
         ),

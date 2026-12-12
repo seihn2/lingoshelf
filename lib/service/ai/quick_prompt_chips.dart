@@ -1,8 +1,8 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/ai_quick_prompt_chip.dart';
-import 'package:anx_reader/models/user_prompt.dart';
-import 'package:anx_reader/service/ai/prompt_generate.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/ai_quick_prompt_chip.dart';
+import 'package:lingoshelf/models/user_prompt.dart';
+import 'package:lingoshelf/service/ai/prompt_generate.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';
 

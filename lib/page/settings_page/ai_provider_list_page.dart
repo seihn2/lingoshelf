@@ -1,7 +1,7 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/ai_provider.dart';
-import 'package:anx_reader/page/settings_page/ai_provider_detail_page.dart';
-import 'package:anx_reader/providers/ai_providers.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/ai_provider.dart';
+import 'package:lingoshelf/page/settings_page/ai_provider_detail_page.dart';
+import 'package:lingoshelf/providers/ai_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';

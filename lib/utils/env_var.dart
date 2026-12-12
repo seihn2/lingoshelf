@@ -20,7 +20,7 @@ class EnvVar {
 
   static bool get enableCheckUpdate =>
       !isStoreBuild && !isFdroid && !isOhosStore;
-  static bool get enableDonation => !isStoreBuild && !isOhosStore;
+  static bool get enableDonation => false;
   static bool get enableInAppPurchase => isStoreBuild;
 
   static bool get showBeian =>

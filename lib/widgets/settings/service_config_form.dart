@@ -1,5 +1,6 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/service/config/config_item.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/service/config/config_item.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -201,17 +202,15 @@ class _ServiceConfigFormState extends State<ServiceConfigForm> {
             item.options!.first['value']?.toString() ??
             '';
 
-        return DropdownButtonFormField<String>(
-          decoration: InputDecoration(
-            labelText: item.label,
-            helperText: item.description,
-            border: const OutlineInputBorder(),
-          ),
+        return AnxDropdownButton<String>(
+          title: item.label,
+          label: item.label,
+          helper: item.description,
           value: currentValue,
           items: item.options!.map((option) {
-            return DropdownMenuItem<String>(
+            return DropdownItem<String>(
               value: option['value'].toString(),
-              child: Text(option['label'].toString()),
+              label: option['label'].toString(),
             );
           }).toList(),
           onChanged: (value) {

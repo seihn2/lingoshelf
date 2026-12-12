@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/models/book_note.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/models/book_note.dart';
 import 'package:path/path.dart' as p;
 
 /// Match result when importing notes JSON against a target book.

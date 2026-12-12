@@ -1,15 +1,15 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/main.dart';
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/models/book_note.dart';
-import 'package:anx_reader/utils/convert_string_to_uint8list.dart';
-import 'package:anx_reader/utils/save_file_to_download.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/main.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/models/book_note.dart';
+import 'package:lingoshelf/utils/convert_string_to_uint8list.dart';
+import 'package:lingoshelf/utils/save_file_to_download.dart';
 import 'package:csv/csv.dart';
 import 'package:fast_gbk/fast_gbk.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
-import 'package:anx_reader/utils/toast/common.dart';
-import 'package:anx_reader/service/notes/notes_json.dart';
+import 'package:lingoshelf/utils/toast/common.dart';
+import 'package:lingoshelf/service/notes/notes_json.dart';
 
 enum ExportType { copy, md, txt, csv, json }
 

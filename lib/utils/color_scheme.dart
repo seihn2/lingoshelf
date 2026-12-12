@@ -1,4 +1,4 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:chinese_font_library/chinese_font_library.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/material.dart';
@@ -126,12 +126,18 @@ ThemeData colorSchema(
               color: isEinkMode ? Colors.black : colorScheme.outlineVariant),
         ),
         popupMenuTheme: PopupMenuThemeData(
+            shadowColor: colorScheme.shadow.withValues(alpha: .24),
+            surfaceTintColor: Colors.transparent,
             color: colorScheme.surfaceContainer,
             elevation: 4,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16))),
         menuTheme: MenuThemeData(
             style: MenuStyle(
+          shadowColor:
+              WidgetStatePropertyAll(colorScheme.shadow.withValues(alpha: .24)),
+          elevation: const WidgetStatePropertyAll(5),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
           backgroundColor: WidgetStatePropertyAll(colorScheme.surfaceContainer),
           shape: WidgetStatePropertyAll(
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/models/book.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/models/book.dart';
 import 'package:flutter/material.dart';
 
 class BookCover extends StatelessWidget {

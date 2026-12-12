@@ -1,5 +1,5 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/service/dictionary/stardict_library.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/service/dictionary/stardict_library.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 

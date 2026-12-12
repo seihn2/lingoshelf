@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:anx_reader/dao/book_note.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/book.dart';
-import 'package:anx_reader/models/book_note.dart';
-import 'package:anx_reader/service/notes/notes_json.dart';
-import 'package:anx_reader/utils/toast/common.dart';
+import 'package:lingoshelf/dao/book_note.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/book.dart';
+import 'package:lingoshelf/models/book_note.dart';
+import 'package:lingoshelf/service/notes/notes_json.dart';
+import 'package:lingoshelf/utils/toast/common.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 

@@ -5,9 +5,9 @@
 ; #define MyAppVersion "1.0.0"
 
 #define MyAppName "LingoShelf"
-#define MyAppPublisher "Anxcye"
-#define MyAppURL "https://github.com/seihn2/anx-reader"
-#define MyAppExeName "anx_reader.exe"
+#define MyAppPublisher "seihn2"
+#define MyAppURL "https://github.com/seihn2/lingoshelf"
+#define MyAppExeName "lingoshelf.exe"
 #define MyAppId "{{32610E5D-B613-420A-B68F-A57E2102BCE3}}"
 
 

@@ -1,11 +1,12 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/text_alignment.dart';
-import 'package:anx_reader/enums/writing_mode.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/book_style.dart';
-import 'package:anx_reader/page/reading_page.dart';
-import 'package:anx_reader/widgets/icon_and_text.dart';
-import 'package:anx_reader/widgets/reading_page/more_settings/custom_css_editor.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/text_alignment.dart';
+import 'package:lingoshelf/enums/writing_mode.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/book_style.dart';
+import 'package:lingoshelf/page/reading_page.dart';
+import 'package:lingoshelf/widgets/icon_and_text.dart';
+import 'package:lingoshelf/widgets/reading_page/more_settings/custom_css_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';
 
@@ -287,23 +288,21 @@ class _StyleSettingsState extends State<StyleSettings> {
             Icon(Icons.format_align_left,
                 color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(width: 12),
-            Text(L10n.of(context).textAlignment),
-            const Spacer(),
-            DropdownMenu<TextAlignmentEnum>(
-              width: 140,
-              initialSelection: Prefs().textAlignment,
-              inputDecorationTheme: InputDecorationTheme(
-                isDense: false,
-                border: InputBorder.none,
-              ),
-              dropdownMenuEntries: items.map((item) {
-                return DropdownMenuEntry<TextAlignmentEnum>(
+            Expanded(child: Text(L10n.of(context).textAlignment)),
+            const SizedBox(width: 8),
+            Expanded(
+                child: AnxDropdownButton<TextAlignmentEnum>(
+              title: L10n.of(context).textAlignment,
+              dense: true,
+              value: Prefs().textAlignment,
+              items: items.map((item) {
+                return DropdownItem<TextAlignmentEnum>(
                   value: item["value"] as TextAlignmentEnum,
                   label: item["text"] as String,
-                  leadingIcon: Icon(item["icon"] as IconData),
+                  icon: Icon(item["icon"] as IconData),
                 );
               }).toList(),
-              onSelected: (value) {
+              onChanged: (value) {
                 if (value != null) {
                   setState(() {
                     Prefs().textAlignment = value;
@@ -311,7 +310,7 @@ class _StyleSettingsState extends State<StyleSettings> {
                   });
                 }
               },
-            ),
+            )),
           ],
         ),
       );

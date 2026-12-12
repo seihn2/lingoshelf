@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 # Build Linux release packages: AppImage + tar.gz of the Flutter bundle.
-# Naming matches other platforms: Anx-Reader-<platform>-<version>[-<arch>].<ext>
+# Naming matches other platforms: LingoShelf-<platform>-<version>[-<arch>].<ext>
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-APP_NAME="Anx Reader"
-APP_ID="com.anxcye.anx_reader"
-BINARY_NAME="anx_reader"
-ICON_NAME="anx-reader"
+APP_NAME="LingoShelf"
+APP_ID="com.seihn2.lingoshelf"
+BINARY_NAME="lingoshelf"
+ICON_NAME="lingoshelf"
 ARCH="${ARCH:-x86_64}"
 VERSION="${VERSION:-$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d '+' -f 1)}"
 
 BUILD_DIR="$ROOT_DIR/build/linux/x64/release"
 BUNDLE_DIR="$BUILD_DIR/bundle"
 DIST_DIR="$ROOT_DIR/build/linux/dist"
-APPDIR="$DIST_DIR/AnxReader.AppDir"
+APPDIR="$DIST_DIR/LingoShelf.AppDir"
 APPIMAGETOOL="${APPIMAGETOOL:-$DIST_DIR/appimagetool-$ARCH.AppImage}"
-PKG_BASENAME="Anx-Reader-linux-${VERSION}-${ARCH}"
+PKG_BASENAME="LingoShelf-linux-${VERSION}-${ARCH}"
 APPIMAGE_OUTPUT="$DIST_DIR/${PKG_BASENAME}.AppImage"
 TARBALL_OUTPUT="$DIST_DIR/${PKG_BASENAME}.tar.gz"
 # Final copies next to other platform artifact layouts (build/linux/*.…)
@@ -71,9 +71,9 @@ mkdir -p \
   "$APPDIR/usr/share/icons/hicolor/512x512/apps"
 
 cp -a "$BUNDLE_DIR/." "$APPDIR/usr/bin/"
-cp "assets/icon/anx-reader-256.png" "$APPDIR/$ICON_NAME.png"
-cp "assets/icon/anx-reader-256.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/$ICON_NAME.png"
-cp "assets/icon/anx-reader-512.png" "$APPDIR/usr/share/icons/hicolor/512x512/apps/$ICON_NAME.png"
+cp "assets/icon/lingoshelf.png" "$APPDIR/$ICON_NAME.png"
+cp "assets/icon/lingoshelf.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/$ICON_NAME.png"
+cp "assets/icon/lingoshelf.png" "$APPDIR/usr/share/icons/hicolor/512x512/apps/$ICON_NAME.png"
 
 cat > "$APPDIR/AppRun" <<APPRUN
 #!/usr/bin/env bash

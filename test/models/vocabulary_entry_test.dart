@@ -1,4 +1,4 @@
-import 'package:anx_reader/models/vocabulary_entry.dart';
+import 'package:lingoshelf/models/vocabulary_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

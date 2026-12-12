@@ -1,6 +1,6 @@
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/widgets/common/anx_dropdown_button.dart';
-import 'package:anx_reader/widgets/reading_page/more_settings/page_turning/diagram.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/widgets/reading_page/more_settings/page_turning/diagram.dart';
 import 'package:flutter/material.dart';
 
 class PageTurnDropdown extends StatelessWidget {
@@ -29,6 +29,8 @@ class PageTurnDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnxDropdownButton<PageTurningType>(
+      title: L10n.of(context).customPageTurnConfig,
+      dense: true,
       value: value,
       items: PageTurningType.values
           .map((type) => DropdownItem<PageTurningType>(

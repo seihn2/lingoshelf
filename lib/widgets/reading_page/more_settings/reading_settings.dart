@@ -1,14 +1,15 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/enums/convert_chinese_mode.dart';
-import 'package:anx_reader/enums/reading_info.dart';
-import 'package:anx_reader/enums/translation_mode.dart';
-import 'package:anx_reader/enums/writing_mode.dart';
-import 'package:anx_reader/enums/code_highlight_theme.dart';
-import 'package:anx_reader/l10n/generated/L10n.dart';
-import 'package:anx_reader/models/reading_info.dart';
-import 'package:anx_reader/page/reading_page.dart';
-import 'package:anx_reader/page/settings_page/subpage/fonts.dart';
-import 'package:anx_reader/widgets/common/anx_segmented_button.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/enums/convert_chinese_mode.dart';
+import 'package:lingoshelf/enums/reading_info.dart';
+import 'package:lingoshelf/enums/translation_mode.dart';
+import 'package:lingoshelf/enums/writing_mode.dart';
+import 'package:lingoshelf/enums/code_highlight_theme.dart';
+import 'package:lingoshelf/l10n/generated/L10n.dart';
+import 'package:lingoshelf/models/reading_info.dart';
+import 'package:lingoshelf/page/reading_page.dart';
+import 'package:lingoshelf/page/settings_page/subpage/fonts.dart';
+import 'package:lingoshelf/widgets/common/anx_segmented_button.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';
 
@@ -355,33 +356,17 @@ class _ReadingMoreSettingsState extends State<ReadingMoreSettings> {
       ReadingInfoEnum currentValue,
       Function(ReadingInfoEnum) onChanged,
     ) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-          DropdownButton<ReadingInfoEnum>(
-            isDense: true,
-            isExpanded: true,
-            value: currentValue,
-            onChanged: (value) {
-              if (value != null) {
-                onChanged(value);
-              }
-            },
-            underline: Container(),
-            dropdownColor: Theme.of(context).colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(8),
-            items: ReadingInfoEnum.values.map((info) {
-              return DropdownMenuItem<ReadingInfoEnum>(
-                value: info,
-                child: Text(
-                  info.getL10n(context),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              );
-            }).toList(),
-          ),
+      return AnxDropdownButton<ReadingInfoEnum>(
+        title: label,
+        label: label,
+        dense: true,
+        value: currentValue,
+        onChanged: (value) {
+          if (value != null) onChanged(value);
+        },
+        items: [
+          for (final info in ReadingInfoEnum.values)
+            DropdownItem(value: info, label: info.getL10n(context))
         ],
       );
     }

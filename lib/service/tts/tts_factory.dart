@@ -1,8 +1,8 @@
-import 'package:anx_reader/config/shared_preference_provider.dart';
-import 'package:anx_reader/service/tts/base_tts.dart';
-import 'package:anx_reader/service/tts/online_tts.dart';
-import 'package:anx_reader/service/tts/system_tts.dart';
-import 'package:anx_reader/service/tts/tts_service.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
+import 'package:lingoshelf/service/tts/base_tts.dart';
+import 'package:lingoshelf/service/tts/online_tts.dart';
+import 'package:lingoshelf/service/tts/system_tts.dart';
+import 'package:lingoshelf/service/tts/tts_service.dart';
 import 'package:flutter/material.dart';
 
 class TtsFactory {
