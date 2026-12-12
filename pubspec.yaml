@@ -3,7 +3,7 @@ description: "LingoShelf — multilingual EPUB reading, translation and offline 
 repository: https://github.com/seihn2/lingoshelf
 publish_to: 'none'
 
-version: 1.15.0+6358
+version: 1.15.0+6359
 
 environment:
   sdk: '>=3.5.2 <4.0.0'

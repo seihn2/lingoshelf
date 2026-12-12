@@ -330,7 +330,7 @@ class _ContextMenuOverlayState extends State<_ContextMenuOverlay> {
     final bounds = available.deflate(available.height < 120 ? 2 : 10);
     final decoration = BoxDecoration(
       color: eink ? Colors.white : colors.surfaceContainer,
-      borderRadius: BorderRadius.circular(eink ? 8 : 20),
+      borderRadius: BorderRadius.circular(eink ? 8 : 23),
       border: Border.all(
         color:
             eink ? Colors.black : colors.outlineVariant.withValues(alpha: 0.55),
@@ -338,9 +338,10 @@ class _ContextMenuOverlayState extends State<_ContextMenuOverlay> {
       boxShadow: [
         if (!eink)
           const BoxShadow(
-            color: Color(0x260D0929),
-            blurRadius: 24,
-            offset: Offset(0, 6),
+            color: Color(0x340F0929),
+            blurRadius: 30,
+            spreadRadius: -4,
+            offset: Offset(0, 9),
           ),
       ],
     );

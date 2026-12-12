@@ -29,9 +29,12 @@ class ChangeThemeModeState extends State<ChangeThemeMode> {
       ('light', l10n.settingsLightMode, Icons.light_mode_outlined),
     ];
     return Material(
-      color: colors.surfaceContainer,
+      color: Color.alphaBlend(
+        colors.primary.withValues(alpha: .075),
+        colors.surfaceContainer,
+      ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         side: BorderSide(color: colors.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
@@ -46,9 +49,9 @@ class ChangeThemeModeState extends State<ChangeThemeMode> {
                   button: true,
                   child: Material(
                     color: mode == _themeMode
-                        ? colors.primary
+                        ? colors.surfaceContainer
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () {
@@ -56,7 +59,7 @@ class ChangeThemeModeState extends State<ChangeThemeMode> {
                         setState(() => _themeMode = mode);
                       },
                       child: SizedBox(
-                        height: 44,
+                        height: 46,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           child: FittedBox(
@@ -71,7 +74,7 @@ class ChangeThemeModeState extends State<ChangeThemeMode> {
                                     icon,
                                     size: 17,
                                     color: mode == _themeMode
-                                        ? colors.onPrimary
+                                        ? colors.primary
                                         : colors.onSurfaceVariant,
                                   ),
                                   const SizedBox(width: 6),
@@ -81,9 +84,11 @@ class ChangeThemeModeState extends State<ChangeThemeMode> {
                                   maxLines: 1,
                                   style: TextStyle(
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: mode == _themeMode
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
                                     color: mode == _themeMode
-                                        ? colors.onPrimary
+                                        ? colors.primary
                                         : colors.onSurface,
                                   ),
                                 ),

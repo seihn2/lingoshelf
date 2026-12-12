@@ -10,7 +10,7 @@ Widget widgetTitle(String title, ReadingSettings? settings) {
           height: 48,
           child: IconButton(
               onPressed: () => showMoreSettings(settings),
-              icon: const Icon(Icons.settings)),
+              icon: const Icon(Icons.tune_rounded, size: 22)),
         );
 
   return Column(
@@ -23,14 +23,14 @@ Widget widgetTitle(String title, ReadingSettings? settings) {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
           )),
           settingsButton,
         ],
       ),
-      const Divider(),
+      const Divider(height: 10),
     ],
   );
 }

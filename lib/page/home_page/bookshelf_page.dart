@@ -21,6 +21,8 @@ import 'package:lingoshelf/utils/log/common.dart';
 import 'package:lingoshelf/widgets/bookshelf/book_bottom_sheet.dart';
 import 'package:lingoshelf/widgets/bookshelf/book_folder.dart';
 import 'package:lingoshelf/widgets/bookshelf/sync_button.dart';
+import 'package:lingoshelf/widgets/bookshelf/book_item.dart';
+import 'package:lingoshelf/widgets/bookshelf/continue_reading_banner.dart';
 import 'package:lingoshelf/widgets/common/container/filled_container.dart';
 import 'package:lingoshelf/widgets/common/tag_chip.dart';
 import 'package:lingoshelf/widgets/hint/hint_banner.dart';
@@ -49,6 +51,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
   late final _scrollController = widget.controller ?? ScrollController();
   final _gridViewKey = GlobalKey();
   bool _dragging = false;
+  final GlobalKey _sortButtonKey = GlobalKey();
   final GlobalKey _tagButtonKey = GlobalKey();
   final TextEditingController _editTagController = TextEditingController();
 
@@ -57,6 +60,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
 
   @override
   void dispose() {
+    if (widget.controller == null) _scrollController.dispose();
     _editTagController.dispose();
     super.dispose();
   }
@@ -215,7 +219,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
 
         final liveSelected = {...selectedTags};
 
-        final boxMaxWidth = max(MediaQuery.of(context).size.width * 0.8, 500.0);
+        final boxMaxWidth = min(MediaQuery.of(context).size.width - 16, 500.0);
 
         await showMenu<int>(
           color: Colors.transparent,
@@ -373,7 +377,8 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
           49.0,
           MediaQuery.textScalerOf(context).scale(14) * 1.3 + 24,
         ),
-        padding: const EdgeInsets.fromLTRB(10, 0, 8, 4),
+        color: Theme.of(context).colorScheme.surface,
+        padding: const EdgeInsets.fromLTRB(17, 0, 10, 1),
         child: Row(
           children: [
             Expanded(
@@ -393,17 +398,25 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
               onPressed: showTagMenu,
             ),
             IconButton(
+              key: _sortButtonKey,
               icon: const Icon(Icons.tune_rounded, size: 21),
               tooltip: L10n.of(context).bookshelfSort,
               visualDensity: VisualDensity.compact,
               onPressed: () {
+                final anchor = _sortButtonKey.currentContext?.findRenderObject()
+                    as RenderBox?;
+                final overlay = Overlay.of(context).context.findRenderObject()
+                    as RenderBox?;
+                if (anchor == null || overlay == null) return;
+                final at = anchor.localToGlobal(
+                  Offset(0, anchor.size.height),
+                  ancestor: overlay,
+                );
                 showMenu(
                   context: context,
-                  position: RelativeRect.fromLTRB(
-                    MediaQuery.of(context).size.width,
-                    MediaQuery.of(context).padding.top + kToolbarHeight + 48,
-                    0.0,
-                    0.0,
+                  position: RelativeRect.fromRect(
+                    at & Size(anchor.size.width, 0),
+                    Offset.zero & overlay.size,
                   ),
                   items: [
                     for (var sortField in SortFieldEnum.values)
@@ -474,6 +487,10 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
 
     Widget buildBookshelfBody = ref.watch(bookListProvider).when(
           data: (books) {
+            final resume =
+                statusFilter == ReadingStatusFilter.none && selectedTags.isEmpty
+                    ? continueReadingBook(books)
+                    : null;
             for (int i = 0; i < books.length; i++) {
               // folder can't be dragged
               if (books[i].length != 1) {
@@ -481,38 +498,48 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
               }
             }
             return books.isEmpty
-                ? BookshelfTips(
-                    action: FilledButton.icon(
-                      onPressed: statusFilter == ReadingStatusFilter.none &&
-                              selectedTags.isEmpty
-                          ? _importBook
-                          : () {
-                              ref
-                                  .read(
-                                    readingStatusFilterNotifierProvider
-                                        .notifier,
-                                  )
-                                  .clear();
-                              for (final id in selectedTags.toList()) {
-                                ref
-                                    .read(tagSelectionProvider.notifier)
-                                    .toggle(id);
-                              }
-                              ref.read(bookListProvider.notifier).refresh();
-                            },
-                      icon: Icon(
-                        statusFilter == ReadingStatusFilter.none &&
-                                selectedTags.isEmpty
-                            ? Icons.add_rounded
-                            : Icons.filter_alt_off_outlined,
+                ? Column(
+                    children: [
+                      buildFilterBar(),
+                      Expanded(
+                        child: BookshelfTips(
+                          action: FilledButton.icon(
+                            onPressed: statusFilter ==
+                                        ReadingStatusFilter.none &&
+                                    selectedTags.isEmpty
+                                ? _importBook
+                                : () {
+                                    ref
+                                        .read(
+                                          readingStatusFilterNotifierProvider
+                                              .notifier,
+                                        )
+                                        .clear();
+                                    for (final id in selectedTags.toList()) {
+                                      ref
+                                          .read(tagSelectionProvider.notifier)
+                                          .toggle(id);
+                                    }
+                                    ref
+                                        .read(bookListProvider.notifier)
+                                        .refresh();
+                                  },
+                            icon: Icon(
+                              statusFilter == ReadingStatusFilter.none &&
+                                      selectedTags.isEmpty
+                                  ? Icons.add_rounded
+                                  : Icons.filter_alt_off_outlined,
+                            ),
+                            label: Text(
+                              statusFilter == ReadingStatusFilter.none &&
+                                      selectedTags.isEmpty
+                                  ? L10n.of(context).shelfImport
+                                  : L10n.of(context).shelfAll,
+                            ),
+                          ),
+                        ),
                       ),
-                      label: Text(
-                        statusFilter == ReadingStatusFilter.none &&
-                                selectedTags.isEmpty
-                            ? L10n.of(context).shelfImport
-                            : L10n.of(context).shelfAll,
-                      ),
-                    ),
+                    ],
                   )
                 : ReorderableBuilder(
                     // lock all index of books
@@ -566,40 +593,56 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
                           final width =
                               (constraints.maxWidth - 40 - (columns - 1) * 20) /
                                   columns;
-                          final meta =
-                              MediaQuery.textScalerOf(context).scale(13) * 3.9 +
-                                  21;
-                          return Column(
-                            children: [
-                              if (books.length > 1 &&
-                                  constraints.maxHeight > 310)
-                                HintBanner(
-                                  icon: const Icon(Icons.copy),
-                                  hintKey: HintKey.dragAndDropToCreateFolder,
-                                  margin: EdgeInsets.fromLTRB(20, 0, 20, 5),
-                                  child: Text(
-                                    L10n.of(context)
-                                        .dragAndDropToCreateFolderHint,
+                          final scaler = MediaQuery.textScalerOf(context);
+                          final meta = BookItem.metadataHeight(scaler);
+                          return CustomScrollView(
+                            key: _gridViewKey,
+                            controller: _scrollController,
+                            slivers: [
+                              if (resume != null &&
+                                  constraints.maxHeight >= 405)
+                                SliverToBoxAdapter(
+                                  child: ContinueReadingBanner(
+                                    book: resume,
+                                    onOpen: () =>
+                                        pushToReadingPage(ref, context, resume),
                                   ),
                                 ),
-                              Expanded(
-                                child: GridView(
-                                  key: _gridViewKey,
-                                  controller: _scrollController,
-                                  padding: EdgeInsets.fromLTRB(
-                                    20,
-                                    16,
-                                    20,
-                                    Prefs().autoHideBottomBar ? 110 : 24,
+                              PinnedHeaderSliver(child: buildFilterBar()),
+                              if (books.length > 1 &&
+                                  constraints.maxHeight > 345)
+                                SliverToBoxAdapter(
+                                  child: HintBanner(
+                                    icon: const Icon(Icons.copy),
+                                    hintKey: HintKey.dragAndDropToCreateFolder,
+                                    margin: const EdgeInsets.fromLTRB(
+                                      20,
+                                      5,
+                                      20,
+                                      0,
+                                    ),
+                                    child: Text(
+                                      L10n.of(context)
+                                          .dragAndDropToCreateFolderHint,
+                                    ),
                                   ),
+                                ),
+                              SliverPadding(
+                                padding: EdgeInsets.fromLTRB(
+                                  20,
+                                  13,
+                                  20,
+                                  Prefs().autoHideBottomBar ? 116 : 24,
+                                ),
+                                sliver: SliverGrid(
                                   gridDelegate:
                                       SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: columns,
                                     mainAxisExtent: width * 1.42 + meta,
-                                    mainAxisSpacing: 18,
+                                    mainAxisSpacing: 20,
                                     crossAxisSpacing: 20,
                                   ),
-                                  children: children,
+                                  delegate: SliverChildListDelegate(children),
                                 ),
                               ),
                             ],
@@ -615,7 +658,6 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
 
     Widget body = Column(
       children: [
-        buildFilterBar(),
         Expanded(
           child: DropTarget(
             onDragDone: (detail) async {
@@ -679,8 +721,8 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
     final l10n = L10n.of(context);
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 64,
-        titleSpacing: 18,
+        toolbarHeight: 65,
+        titleSpacing: 19,
         title: Row(
           children: [
             ClipRRect(
@@ -700,7 +742,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
                   l10n.appName,
                   maxLines: 1,
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: 23,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -.8,
                     color: colors.onSurface,
@@ -717,15 +759,15 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const SearchPage())),
           ),
-          const SyncButton(),
+          if (Prefs().webdavStatus) const SyncButton(),
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 4, end: 14),
             child: IconButton.filled(
               tooltip: l10n.shelfImport,
-              icon: Icon(Icons.add_rounded, color: colors.onPrimary),
+              icon: Icon(Icons.add_rounded, color: colors.onPrimary, size: 25),
               style: IconButton.styleFrom(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               onPressed: _importBook,
@@ -757,33 +799,34 @@ class _StatusChip extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 9),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(height: 7),
-              Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 1.2,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                ),
+          padding: const EdgeInsetsDirectional.only(end: 3, top: 4, bottom: 4),
+          child: AnimatedContainer(
+            duration: Duration(milliseconds: Prefs().eInkMode ? 0 : 160),
+            padding: EdgeInsets.symmetric(
+                horizontal: MediaQuery.sizeOf(context).width <= 375 ? 8 : 11,
+                vertical: 7),
+            decoration: BoxDecoration(
+              color: selected
+                  ? colors.primary.withValues(
+                      alpha: Prefs().eInkMode ? 1 : .105,
+                    )
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.24,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected
+                    ? (Prefs().eInkMode ? Colors.white : colors.primary)
+                    : colors.onSurfaceVariant,
               ),
-              const SizedBox(height: 7),
-              Container(
-                height: 3,
-                width: 18,
-                decoration: BoxDecoration(
-                  color: selected ? colors.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

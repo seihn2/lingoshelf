@@ -43,37 +43,63 @@ class _StatisticDashboardTitleState
       );
     }
 
-    return Row(
-      children: [
-        const Expanded(
-            child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child:
-                    FittedBox(fit: BoxFit.scaleDown, child: TotalReadTime()))),
-        if (tilesState.isEditing)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                onPressed: availableTiles.isEmpty ? null : showAddTileSheet,
-                icon: const Icon(Icons.add),
-                tooltip: l10n.statisticsDashboardAddCard,
-              ),
-              // IconButton(
-              //   onPressed: notifier.discardChanges,
-              //   icon: const Icon(Icons.close),
-              //   tooltip: 'Discard',
-              // ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: notifier.saveLayout,
-                icon: const Icon(Icons.save),
-                tooltip: l10n.commonSave,
-              ),
+    final c = Theme.of(context).colorScheme;
+    final compact = MediaQuery.sizeOf(context).height <= 480;
+    final ink = Prefs().eInkMode;
+    return Container(
+        padding: compact
+            ? EdgeInsets.zero
+            : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: compact
+            ? null
+            : BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                    color:
+                        ink ? Colors.black : c.primary.withValues(alpha: .12)),
+                gradient: LinearGradient(colors: [
+                  Color.alphaBlend(c.primary.withValues(alpha: ink ? 0 : .12),
+                      c.surfaceContainer),
+                  c.surfaceContainer
+                ])),
+        child: Row(
+          children: [
+            if (!compact && !tilesState.isEditing) ...[
+              CircleAvatar(
+                  radius: 22,
+                  backgroundColor: c.primary,
+                  child: Icon(Icons.schedule_rounded, color: c.onPrimary)),
+              const SizedBox(width: 14),
             ],
-          ),
-      ],
-    );
+            const Expanded(
+                child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown, child: TotalReadTime()))),
+            if (tilesState.isEditing)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: availableTiles.isEmpty ? null : showAddTileSheet,
+                    icon: const Icon(Icons.add),
+                    tooltip: l10n.statisticsDashboardAddCard,
+                  ),
+                  // IconButton(
+                  //   onPressed: notifier.discardChanges,
+                  //   icon: const Icon(Icons.close),
+                  //   tooltip: 'Discard',
+                  // ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: notifier.saveLayout,
+                    icon: const Icon(Icons.save),
+                    tooltip: l10n.commonSave,
+                  ),
+                ],
+              ),
+          ],
+        ));
   }
 }
 
@@ -227,7 +253,8 @@ class TotalReadTime extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    TextStyle textStyle = const TextStyle(
+    TextStyle textStyle = TextStyle(
+      color: Theme.of(context).colorScheme.primary,
       fontSize: 28,
       fontWeight: FontWeight.bold,
     );
@@ -247,17 +274,18 @@ class TotalReadTime extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment:CrossAxisAlignment.baseline,
-                textBaseline:TextBaseline.alphabetic,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
-                  if(hours>0)...[
-                  highlightDigit(
-                    context,
-                    L10n.of(context).commonHours(hours),
-                    digitStyle,
-                    textStyle,
-                  ),
-                  const SizedBox(width:8),],
+                  if (hours > 0) ...[
+                    highlightDigit(
+                      context,
+                      L10n.of(context).commonHours(hours),
+                      digitStyle,
+                      textStyle,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   highlightDigit(
                     context,
                     L10n.of(context).commonMinutes(minutes),

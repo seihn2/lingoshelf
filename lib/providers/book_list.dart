@@ -79,22 +79,6 @@ class BookList extends _$BookList {
     return books;
   }
 
-  bool _matchesStatus(Book book, ReadingStatusFilter status) {
-    const notStartThreshold = 0.02;
-    const finishedThreshold = 0.98;
-    switch (status) {
-      case ReadingStatusFilter.none:
-        return true;
-      case ReadingStatusFilter.finished:
-        return book.readingPercentage >= finishedThreshold;
-      case ReadingStatusFilter.reading:
-        return book.readingPercentage > notStartThreshold &&
-            book.readingPercentage < finishedThreshold;
-      case ReadingStatusFilter.notStarted:
-        return book.readingPercentage <= notStartThreshold;
-    }
-  }
-
   Future<List<List<Book>>> _buildWithFilters({String? query}) async {
     final status = ref.watch(readingStatusFilterNotifierProvider);
     final selectedTags = ref.watch(tagSelectionProvider);
@@ -109,8 +93,9 @@ class BookList extends _$BookList {
             )
             .toList();
 
-    final filteredByStatus =
-        filteredByQuery.where((book) => _matchesStatus(book, status)).toList();
+    final filteredByStatus = filteredByQuery
+        .where((book) => status.matches(book.readingPercentage))
+        .toList();
 
     List<Book> filteredByTags = filteredByStatus;
     if (selectedTags.isNotEmpty) {

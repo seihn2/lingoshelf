@@ -1,3 +1,5 @@
+import 'package:lingoshelf/widgets/common/shelf_design.dart';
+
 import 'dart:async';
 
 import 'package:lingoshelf/config/shared_preference_provider.dart';
@@ -17,10 +19,7 @@ import 'package:pubspec_parse/pubspec_parse.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class About extends StatefulWidget {
-  const About({
-    super.key,
-    this.leadingColor = false,
-  });
+  const About({super.key, this.leadingColor = false});
   final bool leadingColor;
 
   @override
@@ -42,10 +41,13 @@ class _AboutState extends State<About> {
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(L10n.of(context).appAbout),
-      leading: Icon(Icons.info_outline,
-          color: widget.leadingColor
-              ? Theme.of(context).colorScheme.primary
-              : null),
+      leading: widget.leadingColor
+          ? Icon(
+              Icons.info_outline,
+              color: Theme.of(context).colorScheme.primary,
+            )
+          : const ShelfGlyph(Icons.info_outline_rounded),
+      trailing: const Icon(Icons.chevron_right_rounded, size: 20),
       onTap: () => openAboutDialog(),
     );
   }
@@ -58,8 +60,10 @@ Timer? _developerUnlockResetTimer;
 void _handleDeveloperUnlockTap(BuildContext context) {
   _developerUnlockTapCount++;
   _developerUnlockResetTimer?.cancel();
-  _developerUnlockResetTimer =
-      Timer(const Duration(seconds: 2), () => _developerUnlockTapCount = 0);
+  _developerUnlockResetTimer = Timer(
+    const Duration(seconds: 2),
+    () => _developerUnlockTapCount = 0,
+  );
 
   final alreadyEnabled = Prefs().developerOptionsEnabled;
   if (_developerUnlockTapCount < _developerUnlockTapThreshold) {
@@ -99,121 +103,128 @@ Future<void> openAboutDialog() async {
     context: navigatorKey.currentContext!,
     builder: (BuildContext context) {
       return AlertDialog(
-          content: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 500,
-          minWidth: 300,
-        ),
-        child: SingleChildScrollView(
-          child: SizedBox(
-            width: MediaQuery.of(context).size.width * 0.8,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 5),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      L10n.of(context).appName,
-                      style: TextStyle(
-                        fontSize: 50,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500, minWidth: 300),
+          child: SingleChildScrollView(
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.8,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 5),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        L10n.of(context).appName,
+                        style: TextStyle(
+                          fontSize: 50,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const Divider(),
-                ListTile(
-                  title: Text(L10n.of(context).appVersion),
-                  subtitle: Text(version + (kDebugMode ? ' (debug)' : '')),
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: version));
-                    AnxToast.show(L10n.of(context).notesPageCopied);
-                    _handleDeveloperUnlockTap(context);
-                  },
-                ),
-                if (EnvVar.enableCheckUpdate)
+                  const Divider(),
                   ListTile(
+                    title: Text(L10n.of(context).appVersion),
+                    subtitle: Text(version + (kDebugMode ? ' (debug)' : '')),
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: version));
+                      AnxToast.show(L10n.of(context).notesPageCopied);
+                      _handleDeveloperUnlockTap(context);
+                    },
+                  ),
+                  if (EnvVar.enableCheckUpdate)
+                    ListTile(
                       title: Text(L10n.of(context).aboutCheckForUpdates),
-                      onTap: () => checkUpdate(true)),
-                ListTile(
-                  title: Text(L10n.of(context).appLicense),
-                  onTap: () {
-                    showLicensePage(
-                      context: context,
-                      applicationName: L10n.of(context).appName,
-                      applicationVersion: version,
-                    );
-                  },
-                ),
-                ListTile(
-                  title: Text(L10n.of(context).appAuthor),
-                  onTap: () {
-                    launchUrl(
-                      Uri.parse(
-                          'https://github.com/seihn2/lingoshelf/graphs/contributors'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
-                ListTile(
-                  title: Text(L10n.of(context).aboutPrivacyPolicy),
-                  onTap: () async {
-                    launchUrl(
-                      Uri.parse('https://github.com/seihn2/lingoshelf/blob/main/docs/privacy.md'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
-                ListTile(
-                  title: Text(L10n.of(context).aboutTermsOfUse),
-                  onTap: () async {
-                    launchUrl(
-                      Uri.parse('https://github.com/seihn2/lingoshelf/blob/main/docs/terms.md'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
-                ListTile(
-                  title: Text(L10n.of(context).aboutHelp),
-                  onTap: () async {
-                    launchUrl(
-                      Uri.parse('https://github.com/seihn2/lingoshelf/blob/main/docs/usage.md'),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
-                ),
-                const Divider(),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      linkIcon(
+                      onTap: () => checkUpdate(true),
+                    ),
+                  ListTile(
+                    title: Text(L10n.of(context).appLicense),
+                    onTap: () {
+                      showLicensePage(
+                        context: context,
+                        applicationName: L10n.of(context).appName,
+                        applicationVersion: version,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    title: Text(L10n.of(context).appAuthor),
+                    onTap: () {
+                      launchUrl(
+                        Uri.parse(
+                          'https://github.com/seihn2/lingoshelf/graphs/contributors',
+                        ),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    title: Text(L10n.of(context).aboutPrivacyPolicy),
+                    onTap: () async {
+                      launchUrl(
+                        Uri.parse(
+                          'https://github.com/seihn2/lingoshelf/blob/main/docs/privacy.md',
+                        ),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    title: Text(L10n.of(context).aboutTermsOfUse),
+                    onTap: () async {
+                      launchUrl(
+                        Uri.parse(
+                          'https://github.com/seihn2/lingoshelf/blob/main/docs/terms.md',
+                        ),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    title: Text(L10n.of(context).aboutHelp),
+                    onTap: () async {
+                      launchUrl(
+                        Uri.parse(
+                          'https://github.com/seihn2/lingoshelf/blob/main/docs/usage.md',
+                        ),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                  const Divider(),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        linkIcon(
                           icon: Icon(
                             IonIcons.earth,
                             color: Theme.of(context).colorScheme.secondary,
                           ),
                           url: 'https://github.com/seihn2/lingoshelf/releases',
-                          mode: LaunchMode.externalApplication),
-                      linkIcon(
+                          mode: LaunchMode.externalApplication,
+                        ),
+                        linkIcon(
                           icon: Icon(
                             IonIcons.logo_github,
                             color: Theme.of(context).colorScheme.secondary,
                           ),
                           url: 'https://github.com/seihn2/lingoshelf',
-                          mode: LaunchMode.externalApplication),
-                    ],
+                          mode: LaunchMode.externalApplication,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ));
+      );
     },
   );
 }
-

@@ -34,7 +34,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final colors = Theme.of(context).colorScheme;
 
     Widget link(IconData icon, String title, Widget page) => ListTile(
-          leading: Icon(icon, color: colors.primary, size: 22),
+          leading: ShelfGlyph(
+            icon,
+            tint: switch (icon) {
+              Icons.translate_rounded => const Color(0xff2462bb),
+              Icons.menu_book_outlined => const Color(0xff137965),
+              Icons.bookmarks_outlined => const Color(0xffa95b22),
+              _ => null,
+            },
+          ),
           title: Text(title),
           trailing: const Icon(Icons.chevron_right_rounded, size: 20),
           onTap: () => Navigator.of(context)

@@ -527,16 +527,14 @@ class ExcerptMenuState extends State<ExcerptMenu> {
     ];
 
     Widget button(_Action action, {bool selected = false}) {
-      final foreground = selected ? colors.primary : colors.onSurface;
+      final foreground = selected ? colors.onPrimary : colors.onSurface;
       return Tooltip(
         message: action.text,
         child: Semantics(
           selected: selected,
           button: true,
           child: Material(
-            color: selected
-                ? colors.primary.withValues(alpha: .11)
-                : Colors.transparent,
+            color: selected ? colors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(13),
             child: InkWell(
               onTap: action.onTap,
@@ -547,7 +545,7 @@ class ExcerptMenuState extends State<ExcerptMenu> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconTheme(
-                      data: IconThemeData(size: 21, color: foreground),
+                      data: IconThemeData(size: 20, color: foreground),
                       child: action.icon,
                     ),
                     if (showLabels) ...[
@@ -562,7 +560,8 @@ class ExcerptMenuState extends State<ExcerptMenu> {
                             style: TextStyle(
                               fontSize: 12,
                               height: 1.2,
-                              fontWeight: FontWeight.w600,
+                              fontWeight:
+                                  selected ? FontWeight.w700 : FontWeight.w500,
                               color: foreground,
                             ),
                           ),

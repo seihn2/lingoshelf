@@ -1,3 +1,4 @@
+import 'package:lingoshelf/widgets/common/shelf_design.dart';
 import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:lingoshelf/l10n/generated/L10n.dart';
 import 'package:lingoshelf/page/settings_page/ai.dart';
@@ -22,15 +23,16 @@ class MoreSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: const Icon(Icons.settings_outlined),
+      leading: const ShelfGlyph(Icons.tune_rounded, tint: Color(0xff615e79)),
       title: Text(L10n.of(context).settingsMoreSettings),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const Icon(Icons.chevron_right_rounded, size: 20),
       onTap: () {
         Navigator.push(
           context,
           CupertinoPageRoute(
-              fullscreenDialog: false,
-              builder: (context) => const SubMoreSettings()),
+            fullscreenDialog: false,
+            builder: (context) => const SubMoreSettings(),
+          ),
         );
       },
     );
@@ -69,158 +71,158 @@ class _SubMoreSettingsState extends State<SubMoreSettings> {
             ),
             title: Text(L10n.of(context).settingsMoreSettings),
           ),
-          body: LayoutBuilder(builder: (context, constraints) {
-            List<Map<String, dynamic>> settings = [
-              {
-                "title": L10n.of(context).settingsAppearance,
-                "icon": Icons.color_lens_outlined,
-                "sections": const AppearanceSetting(),
-                "subtitles": [
-                  L10n.of(context).settingsAppearanceTheme,
-                  L10n.of(context).settingsAppearanceDisplay,
-                  L10n.of(context).settingsBookshelfCover,
-                ],
-              },
-              {
-                "title": L10n.of(context).settingsReading,
-                "icon": Icons.book_rounded,
-                "sections": const ReadingSettings(),
-                "subtitles": [
-                  L10n.of(context).readingPageReading,
-                  L10n.of(context).downloadFonts,
-                  L10n.of(context).readingPageStyle,
-                  L10n.of(context).readingPageOther,
-                ],
-              },
-              {
-                "title": L10n.of(context).settingsSync,
-                "icon": Icons.sync_outlined,
-                "sections": const SyncSetting(),
-                "subtitles": [
-                  L10n.of(context).settingsSyncWebdav,
-                  L10n.of(context).exportAndImport,
-                ],
-              },
-              {
-                "title": L10n.of(context).settingsNarrate,
-                "icon": EvaIcons.headphones,
-                "sections": const NarrateSettings(),
-                "subtitles": [
-                  L10n.of(context).settingsNarrateVoice,
-                  L10n.of(context).settingsNarrateVoiceModel,
-                ],
-              },
-              {
-                "title": L10n.of(context).settingsTranslate,
-                "icon": Icons.translate_outlined,
-                "sections": const TranslateSetting(),
-                "subtitles": [
-                  L10n.of(context).settingsTranslate,
-                ],
-              },
-              if (EnvVar.enableAIFeature)
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              List<Map<String, dynamic>> settings = [
                 {
-                  "title": L10n.of(context).settingsAi,
-                  "icon": Icons.auto_awesome,
-                  "sections": const AISettings(),
+                  "title": L10n.of(context).settingsAppearance,
+                  "icon": Icons.color_lens_outlined,
+                  "sections": const AppearanceSetting(),
                   "subtitles": [
-                    L10n.of(context).settingsAiServices,
-                    L10n.of(context).settingsAiPrompt,
+                    L10n.of(context).settingsAppearanceTheme,
+                    L10n.of(context).settingsAppearanceDisplay,
+                    L10n.of(context).settingsBookshelfCover,
                   ],
                 },
-              {
-                "title": L10n.of(context).storage,
-                "icon": Icons.storage_outlined,
-                "sections": const StorageSettings(),
-                "subtitles": [
-                  L10n.of(context).storageInfo,
-                  L10n.of(context).storageDataFileDetails,
-                ],
-              },
-              {
-                "title": L10n.of(context).settingsAdvanced,
-                "icon": Icons.shield_outlined,
-                "sections": const AdvancedSetting(),
-                "subtitles": [
-                  L10n.of(context).chapterSplitting,
-                  L10n.of(context).settingsAdvancedLog,
-                  L10n.of(context).duplicateFile,
-                  L10n.of(context).settingsAdvancedJavascript,
-                  L10n.of(context).settingsAdvancedNetwork,
-                ],
-              },
-            ];
-
-            settingsDetail ??= SettingsPageBody(
-              isMobile: false,
-              title: settings[0]["title"],
-              sections: settings[0]["sections"],
-            );
-
-            void setDetail(Widget detail, int id) {
-              setState(() {
-                settingsDetail = detail;
-                selectedIndex = id;
-              });
-            }
-
-            Widget settingsList(bool isMobile, bool showDeveloper) {
-              final children = <Widget>[
-                for (int index = 0; index < settings.length; index++)
-                  SettingsPageBuilder(
-                    isMobile: isMobile,
-                    id: index,
-                    selectedIndex: selectedIndex,
-                    setDetail: setDetail,
-                    icon: Icon(
-                      settings[index]["icon"],
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    title: settings[index]["title"],
-                    sections: settings[index]["sections"],
-                    subTitles: settings[index]["subtitles"],
-                  ),
-                if (showDeveloper)
-                  ListTile(
-                    leading: Icon(Icons.developer_mode,
-                        color: Theme.of(context).colorScheme.primary),
-                    title: const Text('Developer Options'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                          builder: (context) => const DeveloperOptionsPage(),
-                        ),
-                      );
-                    },
-                  ),
-                const About(leadingColor: true),
+                {
+                  "title": L10n.of(context).settingsReading,
+                  "icon": Icons.book_rounded,
+                  "sections": const ReadingSettings(),
+                  "subtitles": [
+                    L10n.of(context).readingPageReading,
+                    L10n.of(context).downloadFonts,
+                    L10n.of(context).readingPageStyle,
+                    L10n.of(context).readingPageOther,
+                  ],
+                },
+                {
+                  "title": L10n.of(context).settingsSync,
+                  "icon": Icons.sync_outlined,
+                  "sections": const SyncSetting(),
+                  "subtitles": [
+                    L10n.of(context).settingsSyncWebdav,
+                    L10n.of(context).exportAndImport,
+                  ],
+                },
+                {
+                  "title": L10n.of(context).settingsNarrate,
+                  "icon": EvaIcons.headphones,
+                  "sections": const NarrateSettings(),
+                  "subtitles": [
+                    L10n.of(context).settingsNarrateVoice,
+                    L10n.of(context).settingsNarrateVoiceModel,
+                  ],
+                },
+                {
+                  "title": L10n.of(context).settingsTranslate,
+                  "icon": Icons.translate_outlined,
+                  "sections": const TranslateSetting(),
+                  "subtitles": [L10n.of(context).settingsTranslate],
+                },
+                if (EnvVar.enableAIFeature)
+                  {
+                    "title": L10n.of(context).settingsAi,
+                    "icon": Icons.auto_awesome,
+                    "sections": const AISettings(),
+                    "subtitles": [
+                      L10n.of(context).settingsAiServices,
+                      L10n.of(context).settingsAiPrompt,
+                    ],
+                  },
+                {
+                  "title": L10n.of(context).storage,
+                  "icon": Icons.storage_outlined,
+                  "sections": const StorageSettings(),
+                  "subtitles": [
+                    L10n.of(context).storageInfo,
+                    L10n.of(context).storageDataFileDetails,
+                  ],
+                },
+                {
+                  "title": L10n.of(context).settingsAdvanced,
+                  "icon": Icons.shield_outlined,
+                  "sections": const AdvancedSetting(),
+                  "subtitles": [
+                    L10n.of(context).chapterSplitting,
+                    L10n.of(context).settingsAdvancedLog,
+                    L10n.of(context).duplicateFile,
+                    L10n.of(context).settingsAdvancedJavascript,
+                    L10n.of(context).settingsAdvancedNetwork,
+                  ],
+                },
               ];
 
-              return ListView(
-                children: children,
+              settingsDetail ??= SettingsPageBody(
+                isMobile: false,
+                title: settings[0]["title"],
+                sections: settings[0]["sections"],
               );
-            }
 
-            if (constraints.maxWidth > 600) {
-              return Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: settingsList(false, showDeveloperEntry),
-                  ),
-                  const VerticalDivider(thickness: 1, width: 1),
-                  Expanded(
-                    flex: 2,
-                    child: settingsDetail!,
-                  ),
-                ],
-              );
-            } else {
-              return settingsList(true, showDeveloperEntry);
-            }
-          }),
+              void setDetail(Widget detail, int id) {
+                setState(() {
+                  settingsDetail = detail;
+                  selectedIndex = id;
+                });
+              }
+
+              Widget settingsList(bool isMobile, bool showDeveloper) {
+                final children = <Widget>[
+                  for (int index = 0; index < settings.length; index++)
+                    SettingsPageBuilder(
+                      isMobile: isMobile,
+                      id: index,
+                      selectedIndex: selectedIndex,
+                      setDetail: setDetail,
+                      icon: Icon(
+                        settings[index]["icon"],
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: settings[index]["title"],
+                      sections: settings[index]["sections"],
+                      subTitles: settings[index]["subtitles"],
+                    ),
+                  if (showDeveloper)
+                    ListTile(
+                      leading: Icon(
+                        Icons.developer_mode,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: const Text('Developer Options'),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          CupertinoPageRoute(
+                            builder: (context) => const DeveloperOptionsPage(),
+                          ),
+                        );
+                      },
+                    ),
+                  const About(leadingColor: true),
+                ];
+
+                return ListView(children: children);
+              }
+
+              if (constraints.maxWidth > 600) {
+                return Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: settingsList(false, showDeveloperEntry),
+                    ),
+                    const VerticalDivider(thickness: 1, width: 1),
+                    Expanded(flex: 2, child: settingsDetail!),
+                  ],
+                );
+              } else {
+                return settingsList(true, showDeveloperEntry);
+              }
+            },
+          ),
         );
       },
     );

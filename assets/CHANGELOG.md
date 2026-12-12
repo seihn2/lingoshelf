@@ -1,3 +1,9 @@
+## 1.15.0+6359
+- Redesigned the home bookshelf with a moonlit continue-reading card, sticky filter bar, generated covers, and a floating rounded bottom navigation bar with quick AI access.
+- Updated the reader layout with more room for book titles, moved copy and recap into the bottom tool panel, and clarified text-selection tool states.
+- 全新设计首页书架，新增月夜插画继续阅读卡、吸顶筛选条与自动生成封面，并将底部导航改为带 AI 快捷入口的圆角浮动栏。
+- 调整阅读页布局以给书名让出空间，将复制和前情提要移到底部工具面板，并让划词工具状态更清楚。
+
 ## 1.15.0+6358
 - Browse ten reading fonts by language and style, preview offline and download individually.
 - Choose translation ranges, languages, models and reading settings in redesigned pickers.

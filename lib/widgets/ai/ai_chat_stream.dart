@@ -1,4 +1,3 @@
-import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
 import 'dart:async';
 
 import 'package:lingoshelf/config/shared_preference_provider.dart';
@@ -21,6 +20,9 @@ import 'package:lingoshelf/widgets/ai/tool_tiles/apply_book_tags_step_tile.dart'
 import 'package:lingoshelf/widgets/ai/tool_tiles/mindmap_step_tile.dart';
 import 'package:lingoshelf/widgets/ai/tool_tiles/organize_bookshelf_step_tile.dart';
 import 'package:lingoshelf/widgets/common/anx_button.dart';
+import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
+import 'package:lingoshelf/widgets/common/reading_horizon.dart';
+import 'package:lingoshelf/widgets/common/shelf_design.dart';
 import 'package:lingoshelf/widgets/common/container/filled_container.dart';
 import 'package:lingoshelf/widgets/delete_confirm.dart';
 import 'package:lingoshelf/widgets/markdown/styled_markdown.dart';
@@ -276,12 +278,18 @@ class AiChatStreamState extends ConsumerState<AiChatStream> {
   Widget? _providerLogo(AiProvider? provider) {
     final logo = provider?.logoAsset;
     if (logo == null || logo.isEmpty) return null;
-    return Image.asset(
+    final image = Image.asset(
       logo,
       width: 20,
       height: 20,
       errorBuilder: (_, __, ___) => const SizedBox(),
     );
+    if (Theme.of(context).brightness == Brightness.light) return image;
+    return Container(
+        decoration: BoxDecoration(
+            color: Colors.white, borderRadius: BorderRadius.circular(6)),
+        padding: const EdgeInsets.all(2),
+        child: image);
   }
 
   String _deriveTitle(AiChatHistoryEntry entry) {
@@ -613,8 +621,8 @@ class AiChatStreamState extends ConsumerState<AiChatStream> {
     );
     Widget inputBox = FilledContainer(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-      padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
-      radius: 20,
+      padding: const EdgeInsets.fromLTRB(15, 8, 10, 8),
+      radius: 24,
       child: SafeArea(
         top: false,
         child: Column(
@@ -631,7 +639,9 @@ class AiChatStreamState extends ConsumerState<AiChatStream> {
                       children: quickPrompts.map((prompt) {
                         return ActionChip(
                           visualDensity: VisualDensity.compact,
-                          labelPadding: EdgeInsets.zero,
+                          shape: const StadiumBorder(),
+                          labelPadding:
+                              const EdgeInsets.symmetric(horizontal: 2),
                           labelStyle: TextStyle(
                             fontSize: 13,
                             color: Theme.of(context).colorScheme.primary,
@@ -727,58 +737,54 @@ class AiChatStreamState extends ConsumerState<AiChatStream> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 500),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+            padding: const EdgeInsets.symmetric(vertical: 14),
             shrinkWrap: true,
             children: [
-              Center(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
-                    'assets/icon/lingoshelf.png',
-                    width: 52,
-                    height: 52,
-                    cacheWidth: 156,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                L10n.of(context).tryAQuickPrompt,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w600,
-                  color: colors.onSurface,
-                ),
-              ),
-              const SizedBox(height: 20),
-              for (final prompt in prompts)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 9),
-                  child: Material(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(color: colors.outlineVariant, width: .7),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    color: colors.surfaceContainer,
-                    child: ListTile(
-                      leading: Icon(prompt.$1, color: colors.primary, size: 21),
-                      title: Text(
-                        prompt.$2,
-                        style: const TextStyle(fontSize: 15, height: 1.35),
-                      ),
-                      trailing: Icon(
-                        Icons.north_east_rounded,
-                        size: 16,
-                        color: colors.onSurfaceVariant,
-                      ),
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                  child: ReadingHorizon(
+                      child: FractionallySizedBox(
+                          widthFactor: 1,
+                          child: LayoutBuilder(
+                              builder: (context, box) => Padding(
+                                  padding: EdgeInsetsDirectional.fromSTEB(
+                                      22, 20, box.maxWidth * .30, 22),
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Icon(Icons.auto_awesome_rounded,
+                                            size: 25, color: Color(0xffffe5b0)),
+                                        const SizedBox(height: 10),
+                                        Text(L10n.of(context).tryAQuickPrompt,
+                                            style: const TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.3,
+                                                fontSize: 21)),
+                                      ])))))),
+              if (prompts.isNotEmpty)
+                ShelfGroup(children: [
+                  for (final (i, prompt) in prompts.indexed)
+                    ListTile(
+                      leading: ShelfGlyph(prompt.$1,
+                          tint: const [
+                            null,
+                            Color(0xff21776d),
+                            Color(0xff93552b)
+                          ][i % 3]),
+                      title: Text(prompt.$2,
+                          style: const TextStyle(
+                              fontSize: 15,
+                              height: 1.35,
+                              fontWeight: FontWeight.w500)),
+                      trailing: Icon(Icons.north_east_rounded,
+                          size: 17, color: colors.onSurfaceVariant),
                       onTap: () => _useQuickPrompt(prompt.$3),
                       onLongPress: () =>
                           _useQuickPrompt(prompt.$3, sendImmediately: true),
-                    ),
-                  ),
-                ),
+                    )
+                ]),
             ],
           ),
         ),

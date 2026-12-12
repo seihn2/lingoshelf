@@ -1,3 +1,4 @@
+import 'package:lingoshelf/widgets/common/shelf_design.dart';
 import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:lingoshelf/l10n/generated/L10n.dart';
 import 'package:lingoshelf/providers/sync.dart';
@@ -35,7 +36,10 @@ AbstractSettingsTile webdavSwitch(
   if (onHome) {
     return CustomSettingsTile(
       child: SwitchListTile(
-        secondary: const Icon(Icons.cloud_sync_outlined, size: 22),
+        secondary: const ShelfGlyph(
+          Icons.cloud_sync_outlined,
+          tint: Color(0xff326b9a),
+        ),
         title: FittedBox(
           alignment: AlignmentDirectional.centerStart,
           fit: BoxFit.scaleDown,

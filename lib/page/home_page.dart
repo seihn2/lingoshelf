@@ -64,9 +64,11 @@ class _HomePageState extends ConsumerState<HomePage> {
             TextButton(
               onPressed: () => {
                 launchUrl(
-                    Uri.parse(
-                        'https://developer.microsoft.com/en-us/microsoft-edge/webview2'),
-                    mode: LaunchMode.externalApplication)
+                  Uri.parse(
+                    'https://developer.microsoft.com/en-us/microsoft-edge/webview2',
+                  ),
+                  mode: LaunchMode.externalApplication,
+                ),
               },
               child: Text(L10n.of(context).webview2Install),
             ),
@@ -76,7 +78,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     } else {
       webViewEnvironment = await WebViewEnvironment.create(
         settings: WebViewEnvironmentSettings(
-            userDataFolder: (await getAnxTempDir()).path),
+          userDataFolder: (await getAnxTempDir()).path,
+        ),
       );
     }
   }
@@ -131,35 +134,36 @@ class _HomePageState extends ConsumerState<HomePage> {
       {
         'icon': Icons.auto_stories_outlined,
         'label': L10n.of(context).navBarBookshelf,
-        'identifier': 'bookshelf'
+        'identifier': 'bookshelf',
       },
       if (Prefs().bottomNavigatorShowStatistics)
         {
           'icon': Icons.bar_chart_rounded,
           'label': L10n.of(context).navBarStatistics,
-          'identifier': 'statistics'
+          'identifier': 'statistics',
         },
       if (Prefs().bottomNavigatorShowAI && EnvVar.enableAIFeature)
         {
           'icon': Icons.auto_awesome_outlined,
           'label': L10n.of(context).navBarAI,
-          'identifier': 'ai'
+          'identifier': 'ai',
         },
       if (Prefs().bottomNavigatorShowNote)
         {
-          'icon': Icons.edit_note_rounded,
+          'icon': Icons.sticky_note_2_outlined,
           'label': L10n.of(context).navBarNotes,
-          'identifier': 'notes'
+          'identifier': 'notes',
         },
       {
         'icon': Icons.settings_outlined,
         'label': L10n.of(context).navBarSettings,
-        'identifier': 'settings'
+        'identifier': 'settings',
       },
     ];
 
-    int currentIndex = navBarItems
-        .indexWhere((element) => element['identifier'] == _currentTab);
+    int currentIndex = navBarItems.indexWhere(
+      (element) => element['identifier'] == _currentTab,
+    );
     if (currentIndex == -1) {
       currentIndex = 0;
       _currentTab = 'bookshelf';
@@ -186,7 +190,9 @@ class _HomePageState extends ConsumerState<HomePage> {
       VibrationService.heavy();
       if (navBarItems[index]['identifier'] == 'ai' && !fromRail) {
         showCupertinoSheet(
-            context: context, builder: (context) => const AiPage());
+          context: context,
+          builder: (context) => const AiPage(),
+        );
         return;
       }
       setState(() {
@@ -203,73 +209,51 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     Widget navigation(int index) {
       final colors = Theme.of(context).colorScheme;
-      return Material(
-        color: colors.surfaceContainer,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-              border: Border(
-                  top: BorderSide(color: colors.outlineVariant, width: .7))),
-          child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                child: Row(
-                  children: [
-                    for (int i = 0; i < navBarItems.length; ++i)
-                      Expanded(
-                          child: Semantics(
-                        button: true,
+      final ink = Prefs().eInkMode;
+      final compact = MediaQuery.sizeOf(context).height < 510;
+      final elevated = !ink && !compact;
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: elevated
+              ? const EdgeInsets.fromLTRB(12, 5, 12, 9)
+              : EdgeInsets.zero,
+          child: Material(
+            color: colors.surfaceContainer,
+            elevation: elevated ? 8 : 0,
+            shadowColor: const Color(0x38423576),
+            surfaceTintColor: Colors.transparent,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(elevated ? 24 : 0),
+              side: BorderSide(
+                color: ink
+                    ? Colors.black
+                    : colors.outlineVariant.withValues(alpha: .78),
+                width: .75,
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 5,
+                vertical: compact ? 2 : 6,
+              ),
+              child: Row(
+                children: [
+                  for (int i = 0; i < navBarItems.length; i++)
+                    Expanded(
+                      child: _Destination(
+                        label: navBarItems[i]['label'] as String,
+                        icon: navBarItems[i]['icon'] as IconData,
                         selected: i == index,
-                        child: InkWell(
-                          onTap: () => onBottomTap(i, false),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  AnimatedContainer(
-                                    duration: Duration(
-                                        milliseconds:
-                                            Prefs().eInkMode ? 0 : 160),
-                                    width: 46,
-                                    height: 29,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        color: i == index
-                                            ? colors.primary
-                                                .withValues(alpha: .12)
-                                            : Colors.transparent),
-                                    child: Icon(
-                                        navBarItems[i]['icon'] as IconData,
-                                        size: 23,
-                                        color: i == index
-                                            ? colors.primary
-                                            : colors.onSurfaceVariant),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                          navBarItems[i]['label'] as String,
-                                          maxLines: 1,
-                                          style: TextStyle(
-                                              fontSize: 11,
-                                              height: 1.25,
-                                              fontWeight: i == index
-                                                  ? FontWeight.w700
-                                                  : FontWeight.w500,
-                                              color: i == index
-                                                  ? colors.primary
-                                                  : colors.onSurfaceVariant))),
-                                ]),
-                          ),
-                        ),
-                      )),
-                  ],
-                ),
-              )),
+                        assistant: navBarItems[i]['identifier'] == 'ai',
+                        onTap: () => onBottomTap(i, false),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
       );
     }
@@ -350,6 +334,99 @@ class _HomePageState extends ConsumerState<HomePage> {
           );
         }
       },
+    );
+  }
+}
+
+class _Destination extends StatelessWidget {
+  const _Destination({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.assistant,
+    required this.onTap,
+  });
+  final String label;
+  final IconData icon;
+  final bool selected, assistant;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final ink = Prefs().eInkMode;
+    final color = selected || assistant ? c.primary : c.onSurfaceVariant;
+    final accent = !ink && assistant;
+    final glyph = selected && ink ? Colors.white : color;
+    final symbol = switch (icon) {
+      Icons.auto_stories_outlined when selected => Icons.auto_stories_rounded,
+      Icons.settings_outlined when selected => Icons.settings_rounded,
+      Icons.sticky_note_2_outlined when selected => Icons.sticky_note_2_rounded,
+      _ => icon,
+    };
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(17),
+        child: AnimatedContainer(
+          duration: Duration(
+            milliseconds:
+                ink || MediaQuery.disableAnimationsOf(context) ? 0 : 180,
+          ),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            color: selected
+                ? c.primary.withValues(alpha: ink ? 1 : .105)
+                : Colors.transparent,
+          ),
+          padding: const EdgeInsets.fromLTRB(3, 6, 3, 5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                  height: 26,
+                  child: Center(
+                      child: accent
+                          ? DecoratedBox(
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        Color.lerp(
+                                            c.primary, c.onPrimary, .20)!,
+                                        c.primary
+                                      ])),
+                              child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 9, vertical: 3),
+                                  child: Icon(Icons.auto_awesome_rounded,
+                                      size: 20, color: c.onPrimary)))
+                          : Icon(symbol, color: glyph, size: 23))),
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.25,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: glyph,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -165,8 +165,11 @@ class _TranslationMenuState extends State<TranslationMenu> {
             )
           : TextButton(
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                minimumSize: const Size(0, 40),
+                backgroundColor: c.primary.withValues(alpha: .075),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                minimumSize: const Size(0, 36),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               onPressed: () =>
@@ -230,11 +233,10 @@ class _TranslationMenuState extends State<TranslationMenu> {
                   child: Row(
                     children: [
                       _langPicker(true),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 16,
-                        color: colors.onSurfaceVariant,
-                      ),
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: Icon(Icons.arrow_forward_rounded,
+                              size: 14, color: colors.onSurfaceVariant)),
                       _langPicker(false),
                       if (_targets.length < LangListEnum.values.length - 1)
                         _langPicker(false, add: true),

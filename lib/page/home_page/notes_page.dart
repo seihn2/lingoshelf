@@ -75,7 +75,7 @@ class _NotesPageState extends ConsumerState<NotesPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ShelfHeading(l10n.navBarNotes,
-            trailing: TextButton.icon(
+            trailing: FilledButton.tonalIcon(
               onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                       builder: (_) => const VocabularyPage())),

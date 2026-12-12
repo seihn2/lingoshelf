@@ -19,9 +19,9 @@ ThemeData colorSchema(
   final isDark = brightness == Brightness.dark;
   final isEinkMode = prefsNotifier.eInkMode;
 
-  final lightGropedBackground = const Color(0xFFF8F8FC);
+  final lightGropedBackground = const Color(0xFFF7F7FC);
   final darkGropedBackground =
-      prefsNotifier.trueDarkMode ? Color(0xFF000000) : Color(0xFF15141B);
+      prefsNotifier.trueDarkMode ? Color(0xFF000000) : Color(0xFF13131C);
   final gropedBackgroundColor = isEinkMode
       ? Colors.white
       : isDark
@@ -51,7 +51,7 @@ ThemeData colorSchema(
           Brightness.dark => ColorScheme.fromSeed(
               seedColor: seedColor,
               brightness: Brightness.dark,
-              surfaceContainer: Color(0xFF23212B),
+              surfaceContainer: Color(0xFF20202D),
               surface: darkGropedBackground,
             ),
         };
@@ -60,19 +60,20 @@ ThemeData colorSchema(
       ? palette
       : palette.copyWith(
           primary: seedColor.toARGB32() == 0xFF7050CA
-              ? (isDark ? const Color(0xFFCAB6FF) : const Color(0xFF6841C6))
+              ? (isDark ? const Color(0xFFC4B5FF) : const Color(0xFF6242C7))
               : palette.primary,
-          onSurface: isDark ? const Color(0xFFF5F2FB) : const Color(0xFF221F30),
+          onSurface: isDark ? const Color(0xFFF5F2FB) : const Color(0xFF211F36),
           onSurfaceVariant:
-              isDark ? const Color(0xFFC3BDCE) : const Color(0xFF686476),
+              isDark ? const Color(0xFFC5C3D6) : const Color(0xFF66647A),
           outlineVariant:
-              isDark ? const Color(0xFF454051) : const Color(0xFFE7E4EE),
+              isDark ? const Color(0xFF393747) : const Color(0xFFE4E3F0),
         );
   ThemeData themeData = isEinkMode
       ? FlexThemeData.light(
           useMaterial3: true,
           swapLegacyOnMaterial3: true,
-          colorScheme: colorScheme)
+          colorScheme: colorScheme,
+        )
       : switch (brightness) {
           Brightness.light => FlexThemeData.light(
               useMaterial3: true,
@@ -84,7 +85,7 @@ ThemeData colorSchema(
               swapLegacyOnMaterial3: true,
               darkIsTrueBlack: prefsNotifier.trueDarkMode,
               colorScheme: colorScheme,
-            )
+            ),
         };
 
   return themeData
@@ -103,66 +104,127 @@ ThemeData colorSchema(
           backgroundColor: gropedBackgroundColor,
           foregroundColor: colorScheme.onSurface,
           titleTextStyle: TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -.4,
-              color: colorScheme.onSurface),
+            fontSize: 21,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -.4,
+            color: colorScheme.onSurface,
+          ),
         ),
         listTileTheme: themeData.listTileTheme.copyWith(
           iconColor: colorScheme.onSurfaceVariant,
+          minLeadingWidth: 32,
+          horizontalTitleGap: 12,
           titleTextStyle: TextStyle(
-              color: colorScheme.onSurface,
-              fontSize: 16,
-              fontWeight: FontWeight.w500),
+            color: colorScheme.onSurface,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
           subtitleTextStyle: TextStyle(
-              color: colorScheme.onSurfaceVariant, fontSize: 13, height: 1.45),
+            color: colorScheme.onSurfaceVariant,
+            fontSize: 13,
+            height: 1.45,
+          ),
+        ),
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            splashFactory: isEinkMode ? NoSplash.splashFactory : null,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        switchTheme: SwitchThemeData(
+          trackOutlineColor: WidgetStatePropertyAll(
+            isEinkMode ? Colors.black : Colors.transparent,
+          ),
+          trackColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? null
+                : states.contains(WidgetState.selected)
+                    ? colorScheme.primary
+                    : isEinkMode
+                        ? Colors.white
+                        : colorScheme.outlineVariant,
+          ),
+          thumbColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? null
+                : states.contains(WidgetState.selected)
+                    ? colorScheme.onPrimary
+                    : isEinkMode
+                        ? Colors.black
+                        : Colors.white,
+          ),
         ),
         chipTheme: themeData.chipTheme.copyWith(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           backgroundColor: colorScheme.surfaceContainer,
           selectedColor: colorScheme.primaryContainer,
           side: BorderSide(
-              color: isEinkMode ? Colors.black : colorScheme.outlineVariant),
+            color: isEinkMode ? Colors.black : colorScheme.outlineVariant,
+          ),
         ),
         popupMenuTheme: PopupMenuThemeData(
-            shadowColor: colorScheme.shadow.withValues(alpha: .24),
-            surfaceTintColor: Colors.transparent,
-            color: colorScheme.surfaceContainer,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16))),
+          shadowColor: colorScheme.shadow.withValues(alpha: .24),
+          surfaceTintColor: Colors.transparent,
+          color: colorScheme.surfaceContainer,
+          elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
         menuTheme: MenuThemeData(
-            style: MenuStyle(
-          shadowColor:
-              WidgetStatePropertyAll(colorScheme.shadow.withValues(alpha: .24)),
-          elevation: const WidgetStatePropertyAll(5),
-          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-          backgroundColor: WidgetStatePropertyAll(colorScheme.surfaceContainer),
-          shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-        )),
+          style: MenuStyle(
+            shadowColor: WidgetStatePropertyAll(
+              colorScheme.shadow.withValues(alpha: .24),
+            ),
+            elevation: const WidgetStatePropertyAll(5),
+            surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+            backgroundColor: WidgetStatePropertyAll(
+              colorScheme.surfaceContainer,
+            ),
+            shape: WidgetStatePropertyAll(
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+          ),
+        ),
         filledButtonTheme: FilledButtonThemeData(
-            style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-                minimumSize: const Size(48, 46))),
+          style: FilledButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            minimumSize: const Size(48, 46),
+          ),
+        ),
         sliderTheme: const SliderThemeData(year2023: false),
-        progressIndicatorTheme:
-            const ProgressIndicatorThemeData(year2023: false),
+        progressIndicatorTheme: const ProgressIndicatorThemeData(
+          year2023: false,
+        ),
         scaffoldBackgroundColor: gropedBackgroundColor,
         bottomSheetTheme: BottomSheetThemeData(
           modalBackgroundColor: colorScheme.surfaceContainer,
           backgroundColor: colorScheme.surfaceContainer,
           shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(27)),
+          ),
         ),
-        drawerTheme:
-            DrawerThemeData().copyWith(backgroundColor: gropedBackgroundColor),
+        drawerTheme: DrawerThemeData().copyWith(
+          backgroundColor: gropedBackgroundColor,
+        ),
         dialogTheme: DialogThemeData(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-            backgroundColor: colorScheme.surfaceContainer),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          backgroundColor: colorScheme.surfaceContainer,
+        ),
         // #986: strip Material motion on e-ink to avoid ghosting / extra refreshes
         splashFactory: isEinkMode ? NoSplash.splashFactory : null,
         highlightColor: isEinkMode ? Colors.transparent : null,

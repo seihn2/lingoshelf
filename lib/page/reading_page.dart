@@ -522,22 +522,27 @@ class ReadingPageState extends ConsumerState<ReadingPage>
 
       Prefs().setLastAutoSummaryTimestamp(_book.id, now);
 
-      await _recap(automatic:true);
+      await _recap(automatic: true);
     }
   }
 
-  Future<void> _recap({bool automatic=false}) async {
-    final player=epubPlayerKey.currentState;
-    if(player==null) return;
-    final chapter=player.chapterTitle;
-    String source='';
+  Future<void> _recap({bool automatic = false}) async {
+    final player = epubPlayerKey.currentState;
+    if (player == null) return;
+    final chapter = player.chapterTitle;
+    String source = '';
     try {
-      source=await player.previousContent(4200);
+      source = await player.previousContent(4200);
     } catch (_) {
       // The reader may still be restoring a position. Do not send a chapter.
     }
-    if(!mounted || player!=epubPlayerKey.currentState || (automatic && source.trim().isEmpty))return;
-    await showReadingStudy(context,first:StudyStep.recap,text:source,book:_book,chapter:chapter);
+    if (!mounted ||
+        player != epubPlayerKey.currentState ||
+        (automatic && source.trim().isEmpty)) {
+      return;
+    }
+    await showReadingStudy(context,
+        first: StudyStep.recap, text: source, book: _book, chapter: chapter);
   }
 
   List<Widget> _buildAiChatTrailing(BuildContext context) {
@@ -712,7 +717,12 @@ class ReadingPageState extends ConsumerState<ReadingPage>
 
   @override
   Widget build(BuildContext context) {
-    var aiButton = IconButton(
+    final colors = Theme.of(context).colorScheme;
+    final progress =
+        (epubPlayerKey.currentState?.percentage ?? _book.readingPercentage)
+            .clamp(0.0, 1.0)
+            .toDouble();
+    final aiButton = IconButton(
       tooltip: L10n.of(context).aiChat,
       icon: Icon(Icons.auto_awesome_outlined,
           color: Theme.of(context).colorScheme.primary),
@@ -759,7 +769,9 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                   onVerticalDragUpdate: (details) {},
                   onVerticalDragEnd: (details) {},
                   child: Container(
-                    color: Colors.black.withAlpha(30),
+                    color: Prefs().eInkMode
+                        ? Colors.transparent
+                        : const Color(0x26231A40),
                   )),
             ),
             Column(
@@ -768,48 +780,36 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                   backgroundColor:
                       Theme.of(context).colorScheme.surfaceContainer,
                   titleSpacing: 0,
-                  title: Text(_book.title,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600)),
+                  leadingWidth: 48,
+                  title: Tooltip(
+                      message: _book.title,
+                      child: Text(_book.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textScaler: MediaQuery.textScalerOf(context)
+                              .clamp(maxScaleFactor: 1.3),
+                          style: const TextStyle(
+                              fontSize: 16,
+                              height: 1.24,
+                              fontWeight: FontWeight.w600))),
+                  bottom: PreferredSize(
+                      preferredSize: const Size.fromHeight(2),
+                      child: LinearProgressIndicator(
+                          value: progress,
+                          backgroundColor: colors.outlineVariant,
+                          color: colors.primary,
+                          trackGap: 0,
+                          stopIndicatorRadius: 0,
+                          minHeight: 2)),
                   leading: IconButton(
-                    icon: const Icon(Icons.arrow_back),
+                    icon: const Icon(Icons.arrow_back_rounded),
                     onPressed: () {
                       // close reading page
                       Navigator.pop(context);
                     },
                   ),
                   actions: [
-                    if (EnvVar.enableAIFeature) ...[
-                      TextButton(
-                        onPressed: () => _recap(),
-                        style:TextButton.styleFrom(minimumSize:const Size(42,40),padding:const EdgeInsets.symmetric(horizontal:4)),
-                        child: ConstrainedBox(constraints:const BoxConstraints(maxWidth:84),child:FittedBox(fit:BoxFit.scaleDown,child:Text(L10n.of(context).storyRecap))),
-                      ),
-                      aiButton,
-                    ],
-                    IconButton(
-                      icon: const Icon(Icons.copy),
-                      tooltip: L10n.of(context).readingPageCopyChapterContent,
-                      onPressed: () async {
-                        try {
-                          var content = await epubPlayerKey.currentState
-                              ?.theChapterContent();
-                          var len = content?.length ?? 0;
-                          if (len > 0) {
-                            await Clipboard.setData(
-                                ClipboardData(text: content!));
-                          }
-                          if (!context.mounted) return;
-                          AnxToast.show(L10n.of(context)
-                              .readingPageCopiedCharacters(len));
-                        } catch (e) {
-                          if (!context.mounted) return;
-                          AnxToast.show(
-                              L10n.of(context).readingPageErrorCopyingContent);
-                        }
-                      },
-                    ),
+                    if (EnvVar.enableAIFeature) aiButton,
                     IconButton(
                         tooltip: L10n.of(context).readingPageBookmark,
                         onPressed: () {
@@ -826,7 +826,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                             : const Icon(Icons.bookmark_border)),
                     IconButton(
                       tooltip: L10n.of(context).readingPageBookDetails,
-                      icon: const Icon(EvaIcons.more_vertical),
+                      icon: const Icon(Icons.more_horiz_rounded),
                       onPressed: () {
                         Navigator.push(
                           context,
@@ -844,7 +844,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                       Theme.of(context).colorScheme.surfaceContainer,
                   shape: const RoundedRectangleBorder(
                       borderRadius:
-                          BorderRadius.vertical(top: Radius.circular(23))),
+                          BorderRadius.vertical(top: Radius.circular(27))),
                   onClosing: () {},
                   enableDrag: false,
                   builder: (context) => SafeArea(
@@ -858,10 +858,65 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                if (!hasContent)
+                                  Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          16, 14, 16, 3),
+                                      child: Row(children: [
+                                        if (EnvVar.enableAIFeature) ...[
+                                          Expanded(
+                                              child: _ReadingShortcut(
+                                                  icon: Icons.history_rounded,
+                                                  label: L10n.of(context)
+                                                      .storyRecap,
+                                                  onPressed: () => _recap(),
+                                                  primary: true)),
+                                          const SizedBox(width: 10),
+                                        ],
+                                        Expanded(
+                                            child: _ReadingShortcut(
+                                          icon: Icons.copy_rounded,
+                                          label: L10n.of(context)
+                                              .readingPageCopyChapterContent,
+                                          onPressed: () async {
+                                            try {
+                                              var content = await epubPlayerKey
+                                                  .currentState
+                                                  ?.theChapterContent();
+                                              var len = content?.length ?? 0;
+                                              if (len > 0) {
+                                                await Clipboard.setData(
+                                                    ClipboardData(
+                                                        text: content!));
+                                              }
+                                              if (!context.mounted) return;
+                                              AnxToast.show(L10n.of(context)
+                                                  .readingPageCopiedCharacters(
+                                                      len));
+                                            } catch (e) {
+                                              if (!context.mounted) return;
+                                              AnxToast.show(L10n.of(context)
+                                                  .readingPageErrorCopyingContent);
+                                            }
+                                          },
+                                        )),
+                                      ])),
                                 if (hasContent)
                                   Expanded(
-                                    child: _currentPage,
-                                  ),
+                                      child: _currentPage is StyleWidget
+                                          ? ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                  maxHeight: math.max(
+                                                      70,
+                                                      MediaQuery.sizeOf(context)
+                                                              .height -
+                                                          MediaQuery.paddingOf(
+                                                                  context)
+                                                              .vertical -
+                                                          168)),
+                                              child: SingleChildScrollView(
+                                                  child: _currentPage))
+                                          : _currentPage),
                                 if (hasContent) const Divider(height: 1),
                                 Padding(
                                   padding:
@@ -897,34 +952,22 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                         ),
                                       ])
                                         Expanded(
-                                            child: InkWell(
-                                          onTap: action.$3,
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 4, vertical: 5),
-                                            child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(action.$1,
-                                                      size: 23,
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .primary),
-                                                  const SizedBox(height: 4),
-                                                  FittedBox(
-                                                      fit: BoxFit.scaleDown,
-                                                      child: Text(action.$2,
-                                                          maxLines: 1,
-                                                          style: const TextStyle(
-                                                              fontSize: 12,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500))),
-                                                ]),
-                                          ),
-                                        )),
+                                            child: _ReadTab(
+                                                icon: action.$1,
+                                                label: action.$2,
+                                                onTap: action.$3,
+                                                active: switch (_currentPage) {
+                                                  ProgressWidget() =>
+                                                    action.$1 ==
+                                                        Icons.timelapse_rounded,
+                                                  ReadingNotes() => action.$1 ==
+                                                      Icons.edit_note_rounded,
+                                                  StyleWidget() => action.$1 ==
+                                                      Icons.text_fields_rounded,
+                                                  TtsWidget() => action.$1 ==
+                                                      Icons.headphones_rounded,
+                                                  _ => false
+                                                })),
                                     ],
                                   ),
                                 ),
@@ -1127,5 +1170,85 @@ class ReadingPageState extends ConsumerState<ReadingPage>
         ),
       ),
     );
+  }
+}
+
+class _ReadingShortcut extends StatelessWidget {
+  const _ReadingShortcut(
+      {required this.icon,
+      required this.label,
+      required this.onPressed,
+      this.primary = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final bool primary;
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final color = primary ? colors.primary : colors.onSurface;
+    return TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            backgroundColor: color.withValues(alpha: primary ? .105 : .05),
+            foregroundColor: color,
+            padding: const EdgeInsets.symmetric(horizontal: 9),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15))),
+        child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 18),
+              const SizedBox(width: 7),
+              Text(label,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 13.5))
+            ])));
+  }
+}
+
+class _ReadTab extends StatelessWidget {
+  const _ReadTab(
+      {required this.icon,
+      required this.label,
+      required this.onTap,
+      required this.active});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool active;
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    final ink = active ? c.primary : c.onSurfaceVariant;
+    return Semantics(
+        button: true,
+        selected: active,
+        child: Material(
+            color:
+                active ? c.primary.withValues(alpha: .1) : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(icon, size: 22, color: ink),
+                      const SizedBox(height: 4),
+                      FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label,
+                              maxLines: 1,
+                              style: TextStyle(
+                                  color: ink,
+                                  height: 1.2,
+                                  fontSize: 12,
+                                  fontWeight: active
+                                      ? FontWeight.w700
+                                      : FontWeight.w500)))
+                    ])))));
   }
 }
