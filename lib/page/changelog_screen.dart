@@ -84,7 +84,8 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
 
   String _extractVersionChangelog(String fullChangelog) {
     // Extract version number from currentVersion (e.g., "1.2.3+1234" -> "1.2.3")
-    final versionMatch = RegExp(r'^(\d+\.\d+\.\d+)').firstMatch(currentVersion);
+    final versionMatch =
+        RegExp(r'^(\d+\.\d+(?:\.\d+)?)').firstMatch(currentVersion);
     if (versionMatch == null) {
       return _getDefaultChangelog();
     }

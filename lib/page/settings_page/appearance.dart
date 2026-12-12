@@ -258,7 +258,7 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
               },
             ),
             SettingsTile.switchTile(
-              title: Text(L10n.of(context).navBarNotes),
+              title: Text(L10n.of(context).vocabularyBook),
               initialValue: Prefs().bottomNavigatorShowNote,
               onToggle: (bool value) {
                 setState(() {

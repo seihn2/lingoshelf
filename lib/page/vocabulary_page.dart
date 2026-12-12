@@ -1,6 +1,8 @@
 import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
 import 'package:lingoshelf/service/ai/reading_study.dart';
 import 'package:lingoshelf/widgets/common/shelf_design.dart';
+import 'package:lingoshelf/page/home_page/notes_page.dart';
+import 'package:lingoshelf/widgets/common/shelf_backdrop.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -16,7 +18,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:langchain_core/chat_models.dart';
 
 class VocabularyPage extends StatefulWidget {
-  const VocabularyPage({super.key});
+  const VocabularyPage({super.key, this.home = false, this.controller});
+  final bool home;
+  final ScrollController? controller;
 
   @override
   State<VocabularyPage> createState() => _VocabularyPageState();
@@ -64,92 +68,140 @@ class _VocabularyPageState extends State<VocabularyPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.vocabularyBook)),
-      body: FutureBuilder<List<VocabularyEntry>>(
-        future: _entries,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(
-              child: TextButton(
-                onPressed: () =>
-                    setState(() => _entries = vocabularyDao.list()),
-                child: Text(l10n.commonRetry),
-              ),
-            );
-          }
-          final entries = snapshot.data!;
-          if (entries.isEmpty) {
-            return ShelfEmpty(
-                icon: Icons.bookmarks_outlined,
-                title: l10n.vocabularyBookEmpty);
-          }
-          final languages =
-              entries.map((entry) => entry.language).toSet().toList()
-                ..sort(
-                  (a, b) => _vocabularyLanguageLabel(
-                    a,
-                    l10n,
-                  ).compareTo(_vocabularyLanguageLabel(b, l10n)),
-                );
-          final visible = _language == null || !languages.contains(_language)
-              ? entries
-              : entries.where((entry) => entry.language == _language).toList();
-          return Column(
-            children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  children: [
-                    for (final code in [null, ...languages])
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 8),
-                        child: ChoiceChip(
-                          selected: code == _language,
-                          onSelected: (_) => setState(() => _language = code),
-                          label: Text(
-                            code == null
-                                ? l10n.vocabularyAllLanguages
-                                : _vocabularyLanguageLabel(code, l10n),
-                          ),
+    void openNotes() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) =>
+            const Scaffold(body: ShelfBackdrop(child: NotesPage()))));
+    final content = FutureBuilder<List<VocabularyEntry>>(
+      future: _entries,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(
+            child: TextButton(
+              onPressed: () => setState(() => _entries = vocabularyDao.list()),
+              child: Text(l10n.commonRetry),
+            ),
+          );
+        }
+        final entries = snapshot.data!;
+        if (entries.isEmpty) {
+          return ShelfEmpty(
+              icon: Icons.bookmarks_outlined, title: l10n.vocabularyBookEmpty);
+        }
+        final languages =
+            entries.map((entry) => entry.language).toSet().toList()
+              ..sort(
+                (a, b) => _vocabularyLanguageLabel(
+                  a,
+                  l10n,
+                ).compareTo(_vocabularyLanguageLabel(b, l10n)),
+              );
+        final visible = _language == null || !languages.contains(_language)
+            ? entries
+            : entries.where((entry) => entry.language == _language).toList();
+        return Column(
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Row(
+                children: [
+                  for (final code in [null, ...languages])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        showCheckmark: false,
+                        shape: const StadiumBorder(),
+                        backgroundColor:
+                            Theme.of(context).colorScheme.surfaceContainer,
+                        selectedColor: Theme.of(context).colorScheme.primary,
+                        side: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                            width: .65),
+                        labelStyle: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: code == _language
+                                ? Theme.of(context).colorScheme.onPrimary
+                                : Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant),
+                        selected: code == _language,
+                        onSelected: (_) => setState(() => _language = code),
+                        label: Text(
+                          code == null
+                              ? l10n.vocabularyAllLanguages
+                              : _vocabularyLanguageLabel(code, l10n),
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.only(top: 10, bottom: 24),
-                  itemCount: visible.length,
-                  itemBuilder: (context, index) {
-                    final entry = visible[index];
-                    return ShelfGroup(children: [
-                      ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                            vertical: 8, horizontal: 16),
-                        title: Text(entry.term,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 19)),
-                        subtitle: _VocabularyDetails(entry),
-                        trailing: IconButton(
-                          tooltip: l10n.vocabularyChangeLanguage,
-                          onPressed: () => _editLanguage(entry),
-                          icon: const Icon(Icons.language_outlined),
-                        ),
-                      )
-                    ]);
-                  },
-                ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                controller: widget.controller,
+                padding: EdgeInsets.only(
+                    top: 12,
+                    bottom:
+                        widget.home && Prefs().autoHideBottomBar ? 112 : 24),
+                itemCount: visible.length,
+                itemBuilder: (context, index) {
+                  final entry = visible[index];
+                  return ShelfGroup(children: [
+                    Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                            17, 10, 15, 17),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(children: [
+                                Expanded(
+                                    child: Text(entry.term,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 21,
+                                            height: 1.22))),
+                                IconButton(
+                                    tooltip: l10n.vocabularyChangeLanguage,
+                                    onPressed: () => _editLanguage(entry),
+                                    icon: Icon(Icons.language_outlined,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                        size: 21)),
+                              ]),
+                              _VocabularyDetails(entry),
+                            ])),
+                  ]);
+                },
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          ],
+        );
+      },
     );
+    if (!widget.home) {
+      return Scaffold(
+          appBar: AppBar(title: Text(l10n.vocabularyBook), actions: [
+            IconButton(
+                tooltip: l10n.navBarNotes,
+                icon: const Icon(Icons.edit_note_rounded),
+                onPressed: openNotes)
+          ]),
+          body: content);
+    }
+    return SafeArea(
+        bottom: false,
+        child: Column(children: [
+          ShelfHeading(l10n.vocabularyBook,
+              trailing: FilledButton.tonalIcon(
+                  onPressed: openNotes,
+                  icon: const Icon(Icons.edit_note_rounded, size: 20),
+                  label: Text(l10n.navBarNotes))),
+          Expanded(child: content)
+        ]));
   }
 }
 
@@ -362,9 +414,18 @@ class _VocabularyDetails extends StatelessWidget {
             style:
                 TextStyle(color: colors.onSurface, fontSize: 15, height: 1.55)),
         if (entry.example.isNotEmpty)
-          Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(entry.example)),
+          Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 12, 9),
+              decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: .065),
+                  borderRadius: BorderRadius.circular(12),
+                  border:
+                      Border.all(color: colors.primary.withValues(alpha: .10))),
+              child: Text(entry.example,
+                  style: TextStyle(
+                      fontSize: 14, height: 1.48, color: colors.onSurface))),
         if (entry.source.isNotEmpty)
           Padding(
               padding: const EdgeInsets.only(top: 8),

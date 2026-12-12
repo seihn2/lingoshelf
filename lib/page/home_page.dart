@@ -5,7 +5,7 @@ import 'package:lingoshelf/l10n/generated/L10n.dart';
 import 'package:lingoshelf/page/home_page/ai_page.dart';
 import 'package:lingoshelf/service/initialization_check.dart';
 import 'package:lingoshelf/page/home_page/bookshelf_page.dart';
-import 'package:lingoshelf/page/home_page/notes_page.dart';
+import 'package:lingoshelf/page/vocabulary_page.dart';
 import 'package:lingoshelf/page/home_page/settings_page.dart';
 import 'package:lingoshelf/page/home_page/statistics_page.dart';
 import 'package:lingoshelf/service/receive_file/receive_share.dart';
@@ -151,9 +151,11 @@ class _HomePageState extends ConsumerState<HomePage> {
         },
       if (Prefs().bottomNavigatorShowNote)
         {
-          'icon': Icons.sticky_note_2_outlined,
-          'label': L10n.of(context).navBarNotes,
-          'identifier': 'notes',
+          'icon': Icons.bookmarks_outlined,
+          'label': Localizations.localeOf(context).languageCode == 'en'
+              ? 'Words'
+              : L10n.of(context).vocabularyBook,
+          'identifier': 'vocabulary',
         },
       {
         'icon': Icons.settings_outlined,
@@ -181,7 +183,8 @@ class _HomePageState extends ConsumerState<HomePage> {
           StatisticPage(controller: controller),
         if (Prefs().bottomNavigatorShowAI && EnvVar.enableAIFeature)
           AiChatStream(),
-        if (Prefs().bottomNavigatorShowNote) NotesPage(controller: controller),
+        if (Prefs().bottomNavigatorShowNote)
+          VocabularyPage(home: true, controller: controller),
         SettingsPage(controller: controller),
       ];
       return page[index];
@@ -364,7 +367,7 @@ class _Destination extends StatelessWidget {
     final symbol = switch (icon) {
       Icons.auto_stories_outlined when selected => Icons.auto_stories_rounded,
       Icons.settings_outlined when selected => Icons.settings_rounded,
-      Icons.sticky_note_2_outlined when selected => Icons.sticky_note_2_rounded,
+      Icons.bookmarks_outlined when selected => Icons.bookmarks_rounded,
       _ => icon,
     };
     return Semantics(

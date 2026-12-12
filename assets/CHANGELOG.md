@@ -1,8 +1,10 @@
-## 1.15.0+6359
-- Redesigned the home bookshelf with a moonlit continue-reading card, sticky filter bar, generated covers, and a floating rounded bottom navigation bar with quick AI access.
-- Updated the reader layout with more room for book titles, moved copy and recap into the bottom tool panel, and clarified text-selection tool states.
-- 全新设计首页书架，新增月夜插画继续阅读卡、吸顶筛选条与自动生成封面，并将底部导航改为带 AI 快捷入口的圆角浮动栏。
-- 调整阅读页布局以给书名让出空间，将复制和前情提要移到底部工具面板，并让划词工具状态更清楚。
+## 1.1+6360
+- Vocabulary tab on the bottom bar with language filters and entry details, moving Notes to the top right
+- Adaptive landscape line texture, moonlit continue-reading card, sticky shelf filters, four default covers, and floating bottom bar
+- Reader toolbar space for book titles, Copy Chapter and Recap at the bottom, and clear selection tool states
+- 底栏生词本支持按语种筛选与词条详情，笔记移至右上角
+- 自适应山水线条暗纹、月夜续读卡、滚动固定筛选条、四种默认封面与浮动底栏
+- 阅读工具栏为书名留出位置，复制本章与前情提要移至底部，选词工具选中状态清晰显示
 
 ## 1.15.0+6358
 - Browse ten reading fonts by language and style, preview offline and download individually.

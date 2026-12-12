@@ -1,4 +1,3 @@
-import 'package:lingoshelf/widgets/common/shelf_design.dart';
 import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:lingoshelf/l10n/generated/L10n.dart';
 import 'package:lingoshelf/providers/sync.dart';
@@ -10,9 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 AbstractSettingsTile webdavSwitch(
   BuildContext context,
   Function setState,
-  WidgetRef ref, {
-  bool onHome = false,
-}) {
+  WidgetRef ref,
+) {
   final title = Text(L10n.of(context).settingsSyncEnableWebdav);
   final enabled = Prefs().webdavStatus;
   Future<void> toggle(bool value) async {
@@ -33,23 +31,6 @@ AbstractSettingsTile webdavSwitch(
     }
   }
 
-  if (onHome) {
-    return CustomSettingsTile(
-      child: SwitchListTile(
-        secondary: const ShelfGlyph(
-          Icons.cloud_sync_outlined,
-          tint: Color(0xff326b9a),
-        ),
-        title: FittedBox(
-          alignment: AlignmentDirectional.centerStart,
-          fit: BoxFit.scaleDown,
-          child: title,
-        ),
-        value: enabled,
-        onChanged: toggle,
-      ),
-    );
-  }
   return SettingsTile.switchTile(
     leading: const Icon(Icons.cloud_sync_outlined),
     initialValue: enabled,

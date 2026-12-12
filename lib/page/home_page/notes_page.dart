@@ -1,5 +1,4 @@
 import 'package:lingoshelf/widgets/common/shelf_design.dart';
-import 'package:lingoshelf/page/vocabulary_page.dart';
 import 'package:lingoshelf/l10n/generated/L10n.dart';
 import 'package:lingoshelf/models/book.dart';
 import 'package:lingoshelf/page/book_notes_page.dart';
@@ -25,6 +24,12 @@ class NotesPage extends ConsumerStatefulWidget {
 class _NotesPageState extends ConsumerState<NotesPage> {
   late final ScrollController _scrollController =
       widget.controller ?? ScrollController();
+
+  @override
+  void dispose() {
+    if (widget.controller == null) _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,10 +81,8 @@ class _NotesPageState extends ConsumerState<NotesPage> {
       children: [
         ShelfHeading(l10n.navBarNotes,
             trailing: FilledButton.tonalIcon(
-              onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                      builder: (_) => const VocabularyPage())),
-              icon: const Icon(Icons.bookmarks_outlined, size: 18),
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back_rounded, size: 18),
               label: Text(l10n.vocabularyBook),
             )),
         if ((notesStats.asData?.value['numberOfNotes'] ?? 0) > 0)
