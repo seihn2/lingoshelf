@@ -183,15 +183,29 @@ class _ReadingMoreSettingsState extends State<ReadingMoreSettings> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(L10n.of(context).readingPageColumnThreshold,
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(width: 8),
                 Text(
-                  '${Prefs().bookStyle.columnThreshold.toInt()}px',
+                  '${Prefs().bookStyle.effectiveThreshold.toInt()}px',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+                if (Prefs().bookStyle.maxColumnCount == 0)
+                  TextButton.icon(
+                      icon: Icon(Prefs().bookStyle.adaptiveColumns
+                          ? Icons.check
+                          : Icons.restart_alt),
+                      onPressed: () => setState(() {
+                            final style = Prefs()
+                                .bookStyle
+                                .copyWith(adaptiveColumns: true);
+                            Prefs().saveBookStyleToPrefs(style);
+                            epubPlayerKey.currentState?.changeStyle(style);
+                          }),
+                      label: Text(L10n.of(context).readingPageAuto))
               ],
             ),
             if (Prefs().bookStyle.maxColumnCount == 0)
@@ -202,11 +216,11 @@ class _ReadingMoreSettingsState extends State<ReadingMoreSettings> {
                     ),
               ),
             Slider(
-              value: Prefs().bookStyle.columnThreshold,
+              value: Prefs().bookStyle.effectiveThreshold,
               min: 400,
               max: 1200,
               divisions: 40,
-              label: '${Prefs().bookStyle.columnThreshold.toInt()}px',
+              label: '${Prefs().bookStyle.effectiveThreshold.toInt()}px',
               onChanged: Prefs().bookStyle.maxColumnCount == 0
                   ? (value) {
                       setState(() {

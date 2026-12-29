@@ -14,6 +14,7 @@
   "cardsComplete": "Review complete",
   "cardsSkip": "Review again",
   "askSelection": "Ask about this passage",
+  "askEmptyHint": "Select text on this page to ask about it. You can also turn the page and try again.",
   "askHere": "Ask so far",
   "askSource": "Original text",
   "askResponse": "Answer",

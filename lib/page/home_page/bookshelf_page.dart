@@ -383,10 +383,68 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
         child: Row(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(children: [...statusChips, selectedTagWidgets]),
-              ),
+              child: LayoutBuilder(builder: (context, space) {
+                final labelWidths = statusChips.fold<double>(0, (sum, chip) {
+                  final painter = TextPainter(
+                      text: TextSpan(
+                          text: chip.label,
+                          style: DefaultTextStyle.of(context).style.copyWith(
+                              fontSize: 14, fontWeight: FontWeight.w700)),
+                      textScaler: MediaQuery.textScalerOf(context),
+                      textDirection: Directionality.of(context),
+                      maxLines: 1)
+                    ..layout();
+                  final width = painter.width.ceilToDouble();
+                  painter.dispose();
+                  return sum +
+                      width +
+                      (MediaQuery.sizeOf(context).width <= 375 ? 21 : 27);
+                });
+                final compact = labelWidths > space.maxWidth;
+                final active = statusChips.firstWhere((c) => c.selected,
+                    orElse: () => statusChips.first);
+                return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: [
+                      if (!compact)
+                        ...statusChips
+                      else
+                        PopupMenuButton<int>(
+                          tooltip: active.label,
+                          initialValue: statusChips.indexOf(active),
+                          onSelected: (i) => statusChips[i].onTap(),
+                          itemBuilder: (ctx) => [
+                            for (final (i, c) in statusChips.indexed)
+                              CheckedPopupMenuItem<int>(
+                                  value: i,
+                                  checked: c.selected,
+                                  child: Text(c.label))
+                          ],
+                          child: Container(
+                            constraints: BoxConstraints(
+                                minHeight: 44,
+                                maxWidth: max(60, space.maxWidth)),
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest),
+                            child:
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                              Flexible(
+                                  child: Text(active.label,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold))),
+                              const Icon(Icons.expand_more)
+                            ]),
+                          ),
+                        ),
+                      selectedTagWidgets,
+                    ]));
+              }),
             ),
             IconButton(
               key: _tagButtonKey,
@@ -612,16 +670,19 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
                                         pushToReadingPage(ref, context, resume),
                                   ),
                                 ),
-                              SliverLayoutBuilder(
-                                  builder: (context, geometry) =>
-                                      PinnedHeaderSliver(
-                                          child: ColoredBox(
-                                              color: geometry.scrollOffset > 0
-                                                  ? Theme.of(context)
-                                                      .colorScheme
-                                                      .surface
-                                                  : Colors.transparent,
-                                              child: buildFilterBar()))),
+                              if (constraints.maxHeight < 330)
+                                SliverToBoxAdapter(child: buildFilterBar())
+                              else
+                                SliverLayoutBuilder(
+                                    builder: (context, geometry) =>
+                                        PinnedHeaderSliver(
+                                            child: ColoredBox(
+                                                color: geometry.scrollOffset > 0
+                                                    ? Theme.of(context)
+                                                        .colorScheme
+                                                        .surface
+                                                    : Colors.transparent,
+                                                child: buildFilterBar()))),
                               if (books.length > 1 &&
                                   constraints.maxHeight > 345)
                                 SliverToBoxAdapter(

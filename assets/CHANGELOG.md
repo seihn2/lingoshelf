@@ -1,3 +1,11 @@
+## 1.2+6361
+- Select a passage to ask a question, verify quotes, or review only the pages before your current position.
+- Adapt the shelf and reading tools to window size. Turn on e-paper mode in Appearance for higher contrast and fewer redraws.
+- Review vocabulary and exchange text cards with LingoSpan.
+- 选中原文后点「问问这段」，可以对照引文继续问。「读到这里」只参考本页之前的片段。
+- 书架和阅读工具会随窗口宽度调整。使用墨水屏时，可在「设置」的「外观」里打开「墨水屏阅读」。
+- 在生词本里遮住释义练习，或与 LingoSpan 交换文字复习卡。
+
 ## 1.1+6360
 - Vocabulary tab on the bottom bar with language filters and entry details, moving Notes to the top right
 - Adaptive landscape line texture, moonlit continue-reading card, sticky shelf filters, four default covers, and floating bottom bar

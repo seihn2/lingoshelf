@@ -23,6 +23,10 @@ String generateUrl(
 
   ReadTheme readTheme = Prefs().readTheme;
   bookStyle ??= Prefs().bookStyle;
+  if (Prefs().eInkMode) {
+    textColor = 'ff000000';
+    backgroundColor = 'ffffffff';
+  }
   textColor ??= readTheme.textColor;
   fontName ??= Prefs().font.name;
   fontPath ??= Prefs().font.path;
@@ -33,10 +37,12 @@ String generateUrl(
   backgroundColor = convertDartColorToJs(backgroundColor);
 
   // Get effective background image URL using the new method
-  String bgimgUrl = Prefs().bgimg.getEffectiveUrl(
-        isDarkMode: isDarkMode,
-        autoAdjust: Prefs().autoAdjustReadingTheme,
-      );
+  String bgimgUrl = Prefs().eInkMode
+      ? ''
+      : Prefs().bgimg.getEffectiveUrl(
+            isDarkMode: isDarkMode,
+            autoAdjust: Prefs().autoAdjustReadingTheme,
+          );
   // const importing = $importing
   // const url = '${replaceSingleQuote(url)}'
   // let initialCfi = '${replaceSingleQuote(cfi)}'
@@ -83,7 +89,7 @@ String generateUrl(
     'hyphenate': false,
     'pageTurnStyle': Prefs().pageTurnStyle.name,
     'maxColumnCount': bookStyle.maxColumnCount,
-    'columnThreshold': bookStyle.columnThreshold,
+    'columnThreshold': bookStyle.effectiveThreshold,
     'writingMode': Prefs().writingMode.code,
     'textAlign': Prefs().textAlignment.code,
     'backgroundImage': bgimgUrl,

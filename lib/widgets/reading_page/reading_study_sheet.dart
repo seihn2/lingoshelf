@@ -140,12 +140,14 @@ class _StudySheetState extends State<_StudySheet> {
     final messages = studyMessages(step, widget.text,
         surrounding: widget.surrounding, memory: bookMemory(widget.book));
     _stream = guideUpdates(
-            aiGenerateStream(messages, independent: true, regenerate: retry),
+            aiGenerateStream(messages,
+                independent: true, regenerate: retry, selectedOnly: true),
             ink: Prefs().eInkMode)
         .listen(
             (raw) {
               if (!mounted) return;
-              if (raw.startsWith('Error: ')) {
+              if (raw.startsWith('Error: ') ||
+                  raw.trim() == L10n.of(context).aiServiceNotConfigured) {
                 fail();
                 return;
               }

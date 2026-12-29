@@ -14,6 +14,7 @@
   "cardsComplete": "这轮复习完了",
   "cardsSkip": "再练一次",
   "askSelection": "问问这段",
+  "askEmptyHint": "可以选中本页的一段文字，点「问问这段」，或翻到下一页再试。",
   "askHere": "读到这里",
   "askSource": "原文",
   "askResponse": "回答",

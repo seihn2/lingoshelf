@@ -15,6 +15,12 @@ class BookStyle {
   int maxColumnCount;
   double headingFontSize;
   double columnThreshold;
+  // Preserve manual breakpoints. Auto keeps enough space for two legible
+  // columns, including on tablets with enlarged reading type.
+  bool adaptiveColumns;
+  double get effectiveThreshold => adaptiveColumns && maxColumnCount == 0
+      ? ((fontSize * 16 * 40 + 2 * sideMargin) / 20).ceil().clamp(40, 60) * 20.0
+      : columnThreshold;
 
   BookStyle({
     this.fontSize = 1.4,
@@ -31,7 +37,8 @@ class BookStyle {
     this.maxColumnCount = 0,
     this.headingFontSize = 1.0,
     this.columnThreshold = 720.0,
-  });
+    bool? adaptiveColumns,
+  }) : adaptiveColumns = adaptiveColumns ?? (columnThreshold == 720);
 
   BookStyle copyWith({
     double? fontSize,
@@ -48,6 +55,7 @@ class BookStyle {
     int? maxColumnCount,
     double? headingFontSize,
     double? columnThreshold,
+    bool? adaptiveColumns,
   }) {
     return BookStyle(
       fontSize: fontSize ?? this.fontSize,
@@ -64,6 +72,8 @@ class BookStyle {
       maxColumnCount: maxColumnCount ?? this.maxColumnCount,
       headingFontSize: headingFontSize ?? this.headingFontSize,
       columnThreshold: columnThreshold ?? this.columnThreshold,
+      adaptiveColumns:
+          adaptiveColumns ?? (columnThreshold == null && this.adaptiveColumns),
     );
   }
 
@@ -83,6 +93,7 @@ class BookStyle {
       'maxColumnCount': maxColumnCount,
       'headingFontSize': headingFontSize,
       'columnThreshold': columnThreshold,
+      'adaptiveColumns': adaptiveColumns,
     };
   }
 
@@ -102,6 +113,7 @@ class BookStyle {
       "indent": $indent,
       "maxColumnCount": $maxColumnCount,
       "headingFontSize": $headingFontSize,
+      "adaptiveColumns": $adaptiveColumns,
       "columnThreshold": $columnThreshold
     }
     ''';
@@ -166,11 +178,12 @@ class BookStyle {
           : data['headingFontSize'] is String
               ? double.parse(data['headingFontSize'])
               : data['headingFontSize'],
-      columnThreshold: data['columnThreshold'] == null
-          ? 720.0
-          : data['columnThreshold'] is String
-              ? double.parse(data['columnThreshold'])
-              : data['columnThreshold'],
+      columnThreshold:
+          (double.tryParse(data['columnThreshold'].toString()) ?? 720.0)
+              .clamp(400, 1200)
+              .toDouble(),
+      adaptiveColumns:
+          data['adaptiveColumns'] is bool ? data['adaptiveColumns'] : null,
     );
   }
 }

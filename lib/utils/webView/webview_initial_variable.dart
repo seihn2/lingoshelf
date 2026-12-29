@@ -18,6 +18,10 @@ Future<void> webviewInitialVariable(
 }) async {
   ReadTheme readTheme = Prefs().readTheme;
   bookStyle ??= Prefs().bookStyle;
+  if (Prefs().eInkMode) {
+    textColor = 'ff000000';
+    backgroundColor = 'ffffffff';
+  }
   textColor ??= readTheme.textColor;
   fontName ??= Prefs().font.name;
   fontPath ??= Prefs().font.path;
@@ -53,6 +57,7 @@ Future<void> webviewInitialVariable(
           hyphenate: true,
           pageTurnStyle: '${Prefs().pageTurnStyle.name}',
           maxColumnCount: ${bookStyle.maxColumnCount},
+          columnThreshold: ${bookStyle.effectiveThreshold},
       }
       let readingRules = {
         convertChineseMode: '${Prefs().readingRules.convertChineseMode.name}',

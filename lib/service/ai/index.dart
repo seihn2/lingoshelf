@@ -49,6 +49,7 @@ Stream<String> aiGenerateStream(
   bool regenerate = false,
   bool useAgent = false,
   bool independent = false,
+  bool selectedOnly = false,
   WidgetRef? ref,
 }) {
   if (useAgent) {
@@ -57,6 +58,7 @@ Stream<String> aiGenerateStream(
   LangchainAiRegistry registry = LangchainAiRegistry(ref);
 
   return _generateStream(
+      selectedOnly: selectedOnly,
       runner: independent ? CancelableLangchainRunner() : _runner,
       messages: messages,
       identifier: identifier,
@@ -74,6 +76,7 @@ Stream<String> _generateStream({
   required List<ChatMessage> messages,
   String? identifier,
   Map<String, String>? overrideConfig,
+  required bool selectedOnly,
   required bool regenerate,
   required bool useAgent,
   required CancelableLangchainRunner runner,
@@ -130,6 +133,7 @@ Stream<String> _generateStream({
         }
       }
     } catch (e) {
+      if (selectedOnly) rethrow;
       AnxLog.warning(
           'Failed to use new provider system, falling back to legacy: $e');
     }
@@ -156,7 +160,8 @@ Stream<String> _generateStream({
           try {
             provider = providers.firstWhere((p) => p.id == selectedId);
           } catch (_) {}
-          provider ??= providers.where((p) => p.enabled).firstOrNull;
+          if (!selectedOnly)
+            provider ??= providers.where((p) => p.enabled).firstOrNull;
         }
 
         if (provider != null &&
@@ -202,8 +207,15 @@ Stream<String> _generateStream({
             return;
           }
         }
+        if (selectedOnly) {
+          final context = navigatorKey.currentContext;
+          if (context == null) throw StateError('AI service not configured');
+          yield L10n.of(context).aiServiceNotConfigured;
+          return;
+        }
       }
     } catch (e) {
+      if (selectedOnly) rethrow;
       AnxLog.warning(
           'Failed to use no-ref new provider system, falling back to legacy: $e');
     }

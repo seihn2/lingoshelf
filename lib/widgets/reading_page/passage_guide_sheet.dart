@@ -31,7 +31,8 @@ Future<void> showPassageGuide(BuildContext context,
       locale: Prefs().translateTo.nativeName,
       memory: () => bookMemory(book),
       save: (s) => editBookMemory(ctx, book, s),
-      request: (messages) => aiGenerateStream(messages, independent: true),
+      request: (messages) =>
+          aiGenerateStream(messages, independent: true, selectedOnly: true),
     ))),
   );
 }
@@ -205,7 +206,7 @@ class _PassageGuideState extends State<PassageGuideSheet> {
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: theme.colorScheme.onSurface)),
-                child: Text.rich(TextSpan(style: style, children: [
+                child: SelectableText.rich(TextSpan(style: style, children: [
                   TextSpan(
                       text: (from > 0 ? '…' : '') +
                           source.substring(from, index)),
@@ -219,8 +220,10 @@ class _PassageGuideState extends State<PassageGuideSheet> {
                           (until < source.length ? '…' : '')),
                 ]))),
           ],
-          const SizedBox(height: 14),
-          SelectableText(source.isEmpty ? l.recapEmpty : source, style: style),
+          if (index < 0 || from > 0 || until < source.length) ...[
+            const SizedBox(height: 14),
+            SelectableText(source, style: style),
+          ],
         ]);
   }
 
@@ -335,6 +338,32 @@ class _PassageGuideState extends State<PassageGuideSheet> {
     final theme = Theme.of(context);
     final ink = widget.ink;
     final colors = theme.colorScheme;
+    if (widget.excerpt.text.isEmpty) {
+      return SingleChildScrollView(
+          child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 16, 28),
+              child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                          child: Text(
+                              widget.excerpt.beforePosition
+                                  ? l.askHere
+                                  : l.askSelection,
+                              style: theme.textTheme.titleMedium)),
+                      IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          tooltip: l.close,
+                          icon: const Icon(Icons.close))
+                    ]),
+                    const SizedBox(height: 8),
+                    Text(l.recapEmpty),
+                    const SizedBox(height: 8),
+                    Text(l.askEmptyHint, style: theme.textTheme.bodyMedium)
+                  ])));
+    }
     final style = ink
         ? theme.copyWith(
             colorScheme: colors.copyWith(
@@ -357,54 +386,70 @@ class _PassageGuideState extends State<PassageGuideSheet> {
                           .sideBySide;
                   final tiny = box.maxHeight < 280;
                   final source = !wide && _showOriginal;
+                  final keyboardOnly = !source &&
+                      inset > 0 &&
+                      box.maxHeight < 106 + media.textScaler.scale(16) * 2;
                   final send = widget.excerpt.text.isNotEmpty;
                   return Column(children: [
-                    Row(children: [
-                      const SizedBox(width: 16),
-                      Expanded(
-                          child: Text(
-                              widget.excerpt.beforePosition
-                                  ? l.askHere
-                                  : l.askSelection,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold))),
-                      if (!wide)
-                        TextButton.icon(
-                            key: const ValueKey('guide-switch'),
-                            onPressed: () =>
-                                setState(() => _showOriginal = !_showOriginal),
-                            icon: Icon(source
-                                ? Icons.chat_bubble_outline
-                                : Icons.menu_book_outlined),
-                            label: Text(source ? l.askResponse : l.askSource)),
-                      IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          tooltip: l.close,
-                          icon: const Icon(Icons.close)),
-                    ]),
-                    const Divider(height: 1),
+                    if (!keyboardOnly)
+                      Row(children: [
+                        const SizedBox(width: 16),
+                        Expanded(
+                            child: Text(
+                                widget.excerpt.beforePosition
+                                    ? l.askHere
+                                    : l.askSelection,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.bold))),
+                        if (!wide)
+                          TextButton.icon(
+                              key: const ValueKey('guide-switch'),
+                              onPressed: () => setState(
+                                  () => _showOriginal = !_showOriginal),
+                              icon: Icon(source
+                                  ? Icons.chat_bubble_outline
+                                  : Icons.menu_book_outlined),
+                              label:
+                                  Text(source ? l.askResponse : l.askSource)),
+                        IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            tooltip: l.close,
+                            icon: const Icon(Icons.close)),
+                      ]),
+                    if (!keyboardOnly) const Divider(height: 1),
                     Expanded(
-                        child: wide
-                            ? Row(children: [
-                                Expanded(child: _source(context)),
-                                const VerticalDivider(width: 1),
-                                Expanded(child: _answerPanel(context)),
-                              ])
-                            : source
-                                ? _source(context)
-                                : _answerPanel(context)),
+                        child: keyboardOnly
+                            ? const SizedBox.shrink()
+                            : wide
+                                ? Row(children: [
+                                    Expanded(child: _source(context)),
+                                    const VerticalDivider(width: 1),
+                                    Expanded(child: _answerPanel(context)),
+                                  ])
+                                : source
+                                    ? _source(context)
+                                    : _answerPanel(context)),
                     if (!source && send) ...[
                       const Divider(height: 1),
                       Padding(
                           padding: EdgeInsets.symmetric(
                               horizontal: 12, vertical: tiny ? 2 : 10),
                           child: Row(children: [
+                            if (keyboardOnly)
+                              IconButton(
+                                  onPressed: () =>
+                                      FocusScope.of(context).unfocus(),
+                                  icon:
+                                      const Icon(Icons.keyboard_hide_outlined)),
                             Expanded(
                                 child: TextField(
                                     key: const ValueKey('guide-input'),
                                     controller: _field,
                                     enabled: !_busy,
+                                    style: keyboardOnly
+                                        ? theme.textTheme.bodySmall
+                                        : null,
                                     maxLength: 400,
                                     maxLines: tiny ? 1 : 2,
                                     minLines: 1,
@@ -412,6 +457,10 @@ class _PassageGuideState extends State<PassageGuideSheet> {
                                     onSubmitted: (s) =>
                                         _ask(GuideIntent.custom, s),
                                     decoration: InputDecoration(
+                                        contentPadding: keyboardOnly
+                                            ? const EdgeInsets.symmetric(
+                                                horizontal: 8, vertical: 3)
+                                            : null,
                                         hintText: l.askPrompt,
                                         counterText: '',
                                         isDense: true,

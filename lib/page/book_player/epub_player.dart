@@ -203,6 +203,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   }
 
   void changeTheme(ReadTheme readTheme) {
+    if (Prefs().eInkMode) return;
     textColor = readTheme.textColor;
     backgroundColor = readTheme.backgroundColor;
 
@@ -219,10 +220,12 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
 
   void changeStyle(BookStyle? bookStyle) {
     styleTimer?.cancel();
-    String bgimgUrl = Prefs().bgimg.getEffectiveUrl(
-          isDarkMode: isDarkMode,
-          autoAdjust: Prefs().autoAdjustReadingTheme,
-        );
+    String bgimgUrl = Prefs().eInkMode
+        ? ''
+        : Prefs().bgimg.getEffectiveUrl(
+              isDarkMode: isDarkMode,
+              autoAdjust: Prefs().autoAdjustReadingTheme,
+            );
 
     styleTimer = Timer(const Duration(milliseconds: 300), () {
       if (!mounted) return;
@@ -239,7 +242,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
         letterSpacing: ${style.letterSpacing},
         textIndent: ${style.indent},
         maxColumnCount: ${style.maxColumnCount},
-        columnThreshold: ${style.columnThreshold},
+        columnThreshold: ${style.effectiveThreshold},
         writingMode: '${Prefs().writingMode.code}',
         textAlign: '${Prefs().textAlignment.code}',
         backgroundImage: '$bgimgUrl',
@@ -670,6 +673,11 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   }
 
   void getThemeColor() {
+    if (Prefs().eInkMode) {
+      backgroundColor = 'ffffffff';
+      textColor = 'ff000000';
+      return;
+    }
     if (Prefs().autoAdjustReadingTheme) {
       List<ReadTheme> themes = widget.initialThemes;
       final isDayMode =

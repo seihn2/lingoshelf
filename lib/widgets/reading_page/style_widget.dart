@@ -71,23 +71,24 @@ class StyleWidgetState extends State<StyleWidget> {
           sliders(),
           const SizedBox(height: 10),
           fontAndPageTurn(),
-          const Divider(),
-          Row(
-            children: [
-              Expanded(child: themeSelector()),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                ),
-                onPressed: () {
-                  widget.setCurrentPage(const BgimgSelector());
-                },
-                icon: const Icon(Icons.arrow_forward_ios),
-                iconAlignment: IconAlignment.end,
-                label: Text(L10n.of(context).readingPageStyleBackground),
-              )
-            ],
-          ),
+          if (!Prefs().eInkMode) const Divider(),
+          if (!Prefs().eInkMode)
+            Row(
+              children: [
+                Expanded(child: themeSelector()),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  onPressed: () {
+                    widget.setCurrentPage(const BgimgSelector());
+                  },
+                  icon: const Icon(Icons.arrow_forward_ios),
+                  iconAlignment: IconAlignment.end,
+                  label: Text(L10n.of(context).readingPageStyleBackground),
+                )
+              ],
+            ),
         ],
       ),
     );

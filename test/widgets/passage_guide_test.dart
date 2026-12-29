@@ -1,3 +1,4 @@
+import 'package:lingoshelf/models/book_style.dart';
 import 'package:lingoshelf/widgets/common/reader_layout.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -19,6 +20,19 @@ void main() {
     SharedPreferences.setMockInitialValues(
         {'pageTurnStyle': 'scroll', 'openBookAnimation': true});
     Prefs().prefs = await SharedPreferences.getInstance();
+  });
+  test('automatic spread scales with type and preserves manual overrides', () {
+    final automatic = BookStyle();
+    expect(automatic.effectiveThreshold, greaterThan(865));
+    expect(automatic.effectiveThreshold, lessThan(1067));
+    expect(automatic.copyWith(fontSize: 2).effectiveThreshold, 1200);
+    final custom = automatic.copyWith(columnThreshold: 720);
+    expect(BookStyle.fromJson(custom.toJson()).effectiveThreshold, 720);
+    expect(BookStyle.fromJson(automatic.toJson()).effectiveThreshold,
+        automatic.effectiveThreshold);
+    expect(custom.copyWith(fontSize: 1.8).effectiveThreshold, 720);
+    expect(custom.copyWith(adaptiveColumns: true).effectiveThreshold,
+        automatic.effectiveThreshold);
   });
   test('ink overrides never rewrite the user’s non-ink effects', () {
     Prefs().eInkMode = true;
