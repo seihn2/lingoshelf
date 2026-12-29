@@ -87,6 +87,8 @@ class EpubPlayer extends ConsumerStatefulWidget {
 class EpubPlayerState extends ConsumerState<EpubPlayer>
     with TickerProviderStateMixin {
   late EpubWebViewController webViewController;
+  bool _didOpenBook = false;
+  double? _readerDensity;
   late ContextMenu contextMenu;
   String cfi = '';
   double percentage = 0.0;
@@ -695,10 +697,15 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
     controller.addJavaScriptHandler(
       handlerName: 'onLoadEnd',
       callback: (args) {
-        if (!mounted) return;
+        if (!mounted || !identical(controller, webViewController)) return;
         setTranslationMode(Prefs().getBookTranslationMode(widget.book.id));
         setFurigana(Prefs().bookFurigana(widget.book.id));
-        widget.onLoadEnd();
+        // Recreating the Android platform view is not another book open.
+        // In particular, don't request the optional previous-chapter summary twice.
+        if (!_didOpenBook) {
+          _didOpenBook = true;
+          widget.onLoadEnd();
+        }
       },
     );
 
@@ -711,6 +718,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
         final total = location['chapterTotalPages'];
         final progress = double.tryParse(location['percentage'].toString());
         if (!mounted ||
+            !identical(controller, webViewController) ||
             nextCfi is! String ||
             nextCfi.isEmpty ||
             current is! int ||
@@ -718,12 +726,16 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
             current < 1 ||
             total < current ||
             progress == null ||
-            !progress.isFinite) return;
+            !progress.isFinite) {
+          return;
+        }
         final fraction = progress.clamp(0.0, 1.0).toDouble();
         if (cfi == nextCfi &&
             current == chapterCurrentPage &&
             total == chapterTotalPages &&
-            (percentage - fraction).abs() < 1e-6) return;
+            (percentage - fraction).abs() < 1e-6) {
+          return;
+        }
         setState(() {
           cfi = nextCfi;
           percentage = fraction;
@@ -1014,12 +1026,13 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   }
 
   Future<void> onWebViewCreated(EpubWebViewController controller) async {
-    if (AnxPlatform.isAndroid) {
-      await InAppWebViewController.setWebContentsDebuggingEnabled(true);
-    }
+    if (!mounted) return;
     webViewController = controller;
     setHandler(controller);
     _registerChapterContentBridge();
+    if (AnxPlatform.isAndroid && kDebugMode) {
+      await InAppWebViewController.setWebContentsDebuggingEnabled(true);
+    }
   }
 
   void removeOverlay() {
@@ -1086,6 +1099,14 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!AnxPlatform.isAndroid) return;
+    final density = MediaQuery.devicePixelRatioOf(context);
+    if (_readerDensity != null && _readerDensity != density) {
+      // Selection handles were measured on the previous native surface.
+      _lastSelectionContextText = null;
+      removeOverlay();
+    }
+    _readerDensity = density;
   }
 
   Future<void> saveReadingProgress() async {
@@ -1352,7 +1373,11 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
       isDarkMode: Theme.of(context).brightness == Brightness.dark,
     );
 
+    // Android WebView keeps its original surface scale after the user
+    // changes display density. Only remount for a different pixel ratio, not
+    // on rotation, keyboard insets, font changes or split-screen resizing.
     final webView = EpubWebView(
+      key: _readerDensity == null ? null : ValueKey(_readerDensity),
       url: generatedUrl,
       webViewEnvironment: webViewEnvironment,
       initialSettings: initialSettings,
@@ -1385,7 +1410,8 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   Widget build(BuildContext context) {
     String uri = Uri.encodeComponent(widget.book.fileFullPath);
     String url = 'http://127.0.0.1:${Server().port}/book/$uri';
-    String initialCfi = widget.cfi ?? widget.book.lastReadPosition;
+    final initialCfi =
+        cfi.isNotEmpty ? cfi : (widget.cfi ?? widget.book.lastReadPosition);
 
     return Listener(
       onPointerSignal: (event) {
