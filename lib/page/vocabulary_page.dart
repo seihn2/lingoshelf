@@ -1,3 +1,4 @@
+import 'package:lingoshelf/widgets/reading_page/vocabulary_cards.dart';
 import 'package:lingoshelf/widgets/common/anx_dropdown_button.dart';
 import 'package:lingoshelf/service/ai/reading_study.dart';
 import 'package:lingoshelf/widgets/common/shelf_design.dart';
@@ -29,6 +30,73 @@ class VocabularyPage extends StatefulWidget {
 class _VocabularyPageState extends State<VocabularyPage> {
   late Future<List<VocabularyEntry>> _entries = vocabularyDao.list();
   String? _language;
+
+  bool _transferring = false;
+  Future<void> _cards(VocabularyAction action) async {
+    if (_transferring) return;
+    _transferring = true;
+    final l = L10n.of(context);
+    try {
+      final importing = action == VocabularyAction.importCards;
+      final entries = importing ? await pickLingoCards() : await _entries;
+      if (!mounted || entries == null) return;
+      final visible = importing || _language == null
+          ? entries
+          : entries.where((e) => e.language == _language).toList();
+      if (visible.isEmpty) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.vocabularyBookEmpty)));
+        return;
+      }
+      if (action == VocabularyAction.review) {
+        await Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => WordReview(entries: visible)));
+        return;
+      }
+      final picked = await showDialog<List<VocabularyEntry>>(
+          context: context,
+          builder: (_) => ChooseCards(entries: visible, importing: importing));
+      if (!mounted || picked == null || picked.isEmpty) return;
+      if (importing) {
+        await vocabularyDao.saveAll(picked, 'LingoSpan');
+        if (mounted)
+          setState(() {
+            _language = null;
+            _entries = vocabularyDao.list();
+          });
+      } else if (!await exportLingoCards(picked)) {
+        return;
+      }
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.commonSaved)));
+    } catch (error) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(error is FormatException
+                ? l.cardsInvalid
+                : l.dictionarySaveFailed)));
+    } finally {
+      _transferring = false;
+    }
+  }
+
+  Widget _cardsMenu(L10n l) => PopupMenuButton<VocabularyAction>(
+      tooltip: l.cardsExchange,
+      icon: const Icon(Icons.style_outlined),
+      onSelected: _cards,
+      itemBuilder: (_) => [
+            PopupMenuItem(
+                value: VocabularyAction.review, child: Text(l.cardsReview)),
+            PopupMenuItem(
+                value: VocabularyAction.importCards,
+                child: Text(l.cardsImport)),
+            PopupMenuItem(
+                value: VocabularyAction.exportCards,
+                child: Text(l.cardsExport)),
+          ]);
 
   Future<void> _editLanguage(VocabularyEntry entry) async {
     final l10n = L10n.of(context);
@@ -185,6 +253,7 @@ class _VocabularyPageState extends State<VocabularyPage> {
     if (!widget.home) {
       return Scaffold(
           appBar: AppBar(title: Text(l10n.vocabularyBook), actions: [
+            _cardsMenu(l10n),
             IconButton(
                 tooltip: l10n.navBarNotes,
                 icon: const Icon(Icons.edit_note_rounded),
@@ -196,10 +265,13 @@ class _VocabularyPageState extends State<VocabularyPage> {
         bottom: false,
         child: Column(children: [
           ShelfHeading(l10n.vocabularyBook,
-              trailing: FilledButton.tonalIcon(
-                  onPressed: openNotes,
-                  icon: const Icon(Icons.edit_note_rounded, size: 20),
-                  label: Text(l10n.navBarNotes))),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                _cardsMenu(l10n),
+                IconButton(
+                    tooltip: l10n.navBarNotes,
+                    onPressed: openNotes,
+                    icon: const Icon(Icons.edit_note_rounded)),
+              ])),
           Expanded(child: content)
         ]));
   }

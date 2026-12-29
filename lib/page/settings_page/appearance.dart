@@ -82,12 +82,12 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
               },
             ),
             SettingsTile.switchTile(
-              title: Text(L10n.of(context).eInkMode),
+              title: Text(L10n.of(context).inkLabel),
+              description: Text(L10n.of(context).inkHelp),
               leading: const Icon(Icons.contrast),
               initialValue: Prefs().eInkMode,
               onToggle: (bool value) {
                 setState(() {
-                  Prefs().saveThemeModeToPrefs('light');
                   Prefs().eInkMode = value;
                 });
               },

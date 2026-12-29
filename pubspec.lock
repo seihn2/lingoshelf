@@ -386,6 +386,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.2"
+  convertlib:
+    dependency: transitive
+    description:
+      name: convertlib
+      sha256: "57c9536bb6d413ce0724494e0aa8cadeae564b4dc3524b8df583689f897beaf2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.4.4"
   cross_file:
     dependency: transitive
     description:
@@ -1038,6 +1046,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
+  hashlib:
+    dependency: "direct main"
+    description:
+      name: hashlib
+      sha256: e16a6039078c729af97d42011357d662e5fa40b272d184549ee40d01cd311e18
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.1.0"
   heroine:
     dependency: "direct main"
     description:

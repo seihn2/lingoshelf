@@ -396,8 +396,15 @@ class AiChatStreamState extends ConsumerState<AiChatStream> {
       _isStreaming = true;
     });
 
+    final ink = Prefs().eInkMode;
+    List<ChatMessage>? buffered;
     _messageSubscription = stream.listen(
       (event) {
+        if (controller.isClosed) return;
+        if (ink) {
+          buffered = event;
+          return;
+        }
         controller.add(event);
         _scrollToBottom();
       },
@@ -414,6 +421,10 @@ class AiChatStreamState extends ConsumerState<AiChatStream> {
       },
       onDone: () {
         if (!controller.isClosed) {
+          if (buffered != null) {
+            controller.add(buffered!);
+            if (mounted) _scrollToBottom();
+          }
           controller.close();
         }
         if (mounted) {

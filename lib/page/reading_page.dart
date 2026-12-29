@@ -1,4 +1,6 @@
+import 'package:lingoshelf/widgets/common/reader_layout.dart';
 import 'package:lingoshelf/service/ai/reading_study.dart';
+import 'package:lingoshelf/widgets/reading_page/passage_guide_sheet.dart';
 import 'package:lingoshelf/widgets/reading_page/reading_study_sheet.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -77,9 +79,9 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   late String heroTag;
   Widget? _aiChat;
   final aiChatKey = GlobalKey<AiChatStreamState>();
-  static const double _aiChatMinWidth = 240;
+  static const double _aiChatMinWidth = 316;
   late double _aiChatWidth;
-  static const double _aiChatMinHeight = 200;
+  static const double _aiChatMinHeight = 232;
   late double _aiChatHeight;
   bool _isResizingAiChat = false;
   bool bookmarkExists = false;
@@ -425,21 +427,10 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     });
   }
 
-  double _aiChatMaxWidth(BuildContext context) {
-    final totalWidth = MediaQuery.of(context).size.width;
-    final maxByPercentage = totalWidth * 0.65;
-    final maxByRemaining = totalWidth - 320;
-    final maxWidth = math.min(maxByPercentage, maxByRemaining);
-    return math.max(_aiChatMinWidth, maxWidth);
-  }
-
-  double _aiChatMaxHeight(BuildContext context) {
-    final totalHeight = MediaQuery.of(context).size.height;
-    final maxByPercentage = totalHeight * 0.60;
-    final maxByRemaining = totalHeight - 320;
-    final maxHeight = math.min(maxByPercentage, maxByRemaining);
-    return math.max(_aiChatMinHeight, maxHeight);
-  }
+  double _aiChatMaxWidth(BuildContext context) =>
+      math.max(_aiChatMinWidth, ReaderLayout.of(context).chatWidth);
+  double _aiChatMaxHeight(BuildContext context) =>
+      math.max(_aiChatMinHeight, ReaderLayout.of(context).chatHeight);
 
   void _beginAiChatResize(double globalDx) {
     setState(() {
@@ -526,7 +517,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     }
   }
 
-  Future<void> _recap({bool automatic = false}) async {
+  Future<void> _recap({bool automatic = false, bool ask = false}) async {
     final player = epubPlayerKey.currentState;
     if (player == null) return;
     final chapter = player.chapterTitle;
@@ -539,6 +530,11 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     if (!mounted ||
         player != epubPlayerKey.currentState ||
         (automatic && source.trim().isEmpty)) {
+      return;
+    }
+    if (ask) {
+      await showPassageGuide(context,
+          book: _book, text: source, beforePosition: true);
       return;
     }
     await showReadingStudy(context,
@@ -635,32 +631,18 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   }) async {
     List<AiQuickPromptChip> quickPrompts = _getAiQuickPromptChips();
 
-    // Determine display mode
-    final displayMode = Prefs().aiChatDisplayMode;
-    final screenWidth = MediaQuery.of(navigatorKey.currentContext!).size.width;
-
-    bool shouldShowAsPopup = false;
-
-    switch (displayMode) {
-      case AiChatDisplayMode.adaptive:
-        // Show as popup if width < 600
-        shouldShowAsPopup = screenWidth < 600;
-        break;
-      case AiChatDisplayMode.popup:
-        // Always show as popup
-        shouldShowAsPopup = true;
-        break;
-      case AiChatDisplayMode.split:
-        // Always show as split screen
-        shouldShowAsPopup = false;
-        break;
-    }
-
-    if (shouldShowAsPopup) {
+    final layout = ReaderLayout.of(context);
+    final mode = Prefs().aiChatDisplayMode;
+    final popup = mode == AiChatDisplayMode.popup ||
+        (!layout.sideBySide &&
+            (mode == AiChatDisplayMode.adaptive || !layout.stacked));
+    if (popup && _aiChat == null) {
       showModalBottomSheet(
           context: navigatorKey.currentContext!,
           isScrollControlled: true,
           showDragHandle: false,
+          sheetAnimationStyle:
+              Prefs().eInkMode ? AnimationStyle.noAnimation : null,
           clipBehavior: Clip.hardEdge,
           builder: (context) => PointerInterceptor(
                 child: ConstrainedBox(
@@ -727,24 +709,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
       icon: Icon(Icons.auto_awesome_outlined,
           color: Theme.of(context).colorScheme.primary),
       onPressed: () async {
-        // Determine if should show as split based on display mode
-        final displayMode = Prefs().aiChatDisplayMode;
-        final screenWidth = MediaQuery.of(context).size.width;
-
-        bool shouldShowAsSplit = false;
-        switch (displayMode) {
-          case AiChatDisplayMode.adaptive:
-            shouldShowAsSplit = screenWidth >= 600;
-            break;
-          case AiChatDisplayMode.split:
-            shouldShowAsSplit = true;
-            break;
-          case AiChatDisplayMode.popup:
-            shouldShowAsSplit = false;
-            break;
-        }
-
-        if (shouldShowAsSplit && _aiChat != null) {
+        if (_aiChat != null) {
           setState(() {
             _aiChat = null;
           });
@@ -755,6 +720,18 @@ class ReadingPageState extends ConsumerState<ReadingPage>
         showAiChat();
       },
     );
+    final layout = ReaderLayout.of(context);
+    final right = layout.sideBySide &&
+        (Prefs().aiPanelPosition == AiPanelPositionEnum.right ||
+            !layout.stacked);
+    final panelWidth = _aiChatWidth
+        .clamp(_aiChatMinWidth, _aiChatMaxWidth(context))
+        .toDouble();
+    final panelHeight = math.min(
+        _aiChatHeight
+            .clamp(_aiChatMinHeight, _aiChatMaxHeight(context))
+            .toDouble(),
+        math.max(0.0, layout.size.height - 56));
     Offstage controller = Offstage(
       offstage: bottomBarOffstage,
       child: PointerInterceptor(
@@ -850,7 +827,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                   builder: (context) => SafeArea(
                     top: false,
                     child: Container(
-                      constraints: const BoxConstraints(maxWidth: 600),
+                      constraints: const BoxConstraints(maxWidth: 840),
                       child: StatefulBuilder(
                         builder: (BuildContext context, StateSetter setState) {
                           final hasContent = !identical(_currentPage, empty);
@@ -866,11 +843,19 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                         if (EnvVar.enableAIFeature) ...[
                                           Expanded(
                                               child: _ReadingShortcut(
+                                            icon:
+                                                Icons.question_answer_outlined,
+                                            label: L10n.of(context).askHere,
+                                            onPressed: () => _recap(ask: true),
+                                            primary: true,
+                                          )),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                              child: _ReadingShortcut(
                                                   icon: Icons.history_rounded,
                                                   label: L10n.of(context)
                                                       .storyRecap,
-                                                  onPressed: () => _recap(),
-                                                  primary: true)),
+                                                  onPressed: () => _recap())),
                                           const SizedBox(width: 10),
                                         ],
                                         Expanded(
@@ -1019,9 +1004,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
               body: Stack(
                 children: [
                   AxisFlex(
-                    axis: Prefs().aiPanelPosition == AiPanelPositionEnum.right
-                        ? Axis.horizontal
-                        : Axis.vertical,
+                    axis: right ? Axis.horizontal : Axis.vertical,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
@@ -1066,14 +1049,12 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                       if (_aiChat != null)
                         GestureDetector(
                           behavior: HitTestBehavior.translucent,
-                          onHorizontalDragStart: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
+                          onHorizontalDragStart: right
                               ? (details) {
                                   _beginAiChatResize(details.globalPosition.dx);
                                 }
                               : null,
-                          onHorizontalDragUpdate: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
+                          onHorizontalDragUpdate: right
                               ? (details) {
                                   _applyAiChatResizeDelta(
                                     details.delta.dx,
@@ -1081,27 +1062,23 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                   );
                                 }
                               : null,
-                          onHorizontalDragEnd: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
+                          onHorizontalDragEnd: right
                               ? (_) {
                                   _endAiChatResize();
                                 }
                               : null,
-                          onHorizontalDragCancel: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
+                          onHorizontalDragCancel: right
                               ? () {
                                   _endAiChatResize();
                                 }
                               : null,
-                          onVerticalDragStart: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
+                          onVerticalDragStart: !right
                               ? (details) {
                                   _beginAiChatResizeVertical(
                                       details.globalPosition.dy);
                                 }
                               : null,
-                          onVerticalDragUpdate: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
+                          onVerticalDragUpdate: !right
                               ? (details) {
                                   _applyAiChatResizeDeltaVertical(
                                     details.delta.dy,
@@ -1109,31 +1086,27 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                   );
                                 }
                               : null,
-                          onVerticalDragEnd: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
+                          onVerticalDragEnd: !right
                               ? (_) {
                                   _endAiChatResize();
                                 }
                               : null,
-                          onVerticalDragCancel: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
+                          onVerticalDragCancel: !right
                               ? () {
                                   _endAiChatResize();
                                 }
                               : null,
                           child: MouseRegion(
-                            cursor: Prefs().aiPanelPosition ==
-                                    AiPanelPositionEnum.right
+                            cursor: right
                                 ? SystemMouseCursors.resizeColumn
                                 : SystemMouseCursors.resizeRow,
-                            child: Prefs().aiPanelPosition ==
-                                    AiPanelPositionEnum.right
+                            child: right
                                 ? VerticalDivider(
-                                    width: 2,
+                                    width: 14,
                                     thickness: 1,
                                   )
                                 : Divider(
-                                    height: 2,
+                                    height: 14,
                                     thickness: 1,
                                   ),
                           ),
@@ -1141,14 +1114,8 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                       if (_aiChat != null)
                         SizedBox(
                           key: const ValueKey('ai-chat-panel'),
-                          width: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.right
-                              ? _aiChatWidth
-                              : null,
-                          height: Prefs().aiPanelPosition ==
-                                  AiPanelPositionEnum.bottom
-                              ? _aiChatHeight
-                              : null,
+                          width: right ? panelWidth : null,
+                          height: !right ? panelHeight : null,
                           child: _aiChat,
                         )
                     ],
@@ -1186,11 +1153,15 @@ class _ReadingShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final color = primary ? colors.primary : colors.onSurface;
+    final ink = Prefs().eInkMode;
+    final color = primary && !ink ? colors.primary : colors.onSurface;
+    final showIcon =
+        MediaQuery.sizeOf(context).width >= 540 || !EnvVar.enableAIFeature;
     return TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(
-            minimumSize: const Size(0, 44),
+            minimumSize: Size(0, ink ? 54 : 48),
+            side: ink ? BorderSide(color: color, width: primary ? 2 : 1) : null,
             backgroundColor: color.withValues(alpha: primary ? .105 : .05),
             foregroundColor: color,
             padding: const EdgeInsets.symmetric(horizontal: 9),
@@ -1199,11 +1170,10 @@ class _ReadingShortcut extends StatelessWidget {
         child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 18),
-              const SizedBox(width: 7),
+              if (showIcon) ...[Icon(icon, size: 20), const SizedBox(width: 7)],
               Text(label,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 13.5))
+                      fontWeight: FontWeight.w600, fontSize: 15))
             ])));
   }
 }

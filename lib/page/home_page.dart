@@ -1,3 +1,4 @@
+import 'package:lingoshelf/widgets/common/reader_layout.dart';
 import 'package:lingoshelf/dao/database.dart';
 import 'package:lingoshelf/enums/sync_direction.dart';
 import 'package:lingoshelf/enums/sync_trigger.dart';
@@ -43,8 +44,6 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   String _currentTab = 'bookshelf';
-
-  bool? _expanded;
 
   @override
   void initState() {
@@ -264,8 +263,10 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return ShelfBackdrop(child: LayoutBuilder(
       builder: (context, constraints) {
-        _expanded ??= constraints.maxWidth > 1000;
-        if (constraints.maxWidth > 600) {
+        final layout = ReaderLayout(
+            Size(constraints.maxWidth, constraints.maxHeight),
+            MediaQuery.textScalerOf(context).scale(16) / 16);
+        if (layout.rail) {
           return Scaffold(
             backgroundColor: Colors.transparent,
             extendBody: true,
@@ -274,7 +275,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 SafeArea(
                   bottom: false,
                   child: FilledContainer(
-                    margin: const EdgeInsets.all(16),
+                    margin: EdgeInsets.all(Prefs().eInkMode ? 8 : 12),
                     color: ElevationOverlay.applySurfaceTint(
                       Theme.of(context).colorScheme.surface,
                       Theme.of(context).colorScheme.primary,
@@ -316,10 +317,8 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           );
         } else {
-          if (navBarItems[currentIndex]['identifier'] == 'ai') {
-            currentIndex = 0;
-          }
-          if (!Prefs().autoHideBottomBar) {
+          // Keep an active AI conversation visible when the window becomes narrow.
+          if (!Prefs().autoHideBottomBar || Prefs().eInkMode) {
             return Scaffold(
               backgroundColor: Colors.transparent,
               body: pages(currentIndex, constraints, null),

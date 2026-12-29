@@ -1,3 +1,4 @@
+import 'package:lingoshelf/widgets/common/reader_layout.dart';
 import 'dart:io';
 import 'dart:math';
 
@@ -586,14 +587,17 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
                     builder: (children) {
                       return LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns = max(
-                            1,
-                            constraints.maxWidth ~/ Prefs().bookCoverWidth,
-                          );
-                          final width =
-                              (constraints.maxWidth - 40 - (columns - 1) * 20) /
-                                  columns;
                           final scaler = MediaQuery.textScalerOf(context);
+                          final layout = ReaderLayout(
+                              constraints.biggest, scaler.scale(16) / 16);
+                          final columns =
+                              layout.columns(Prefs().bookCoverWidth);
+                          final width = max(
+                              1.0,
+                              (constraints.maxWidth -
+                                      2 * layout.gutter -
+                                      (columns - 1) * layout.gap) /
+                                  columns);
                           final meta = BookItem.metadataHeight(scaler);
                           return CustomScrollView(
                             key: _gridViewKey,
@@ -638,10 +642,12 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
                                 ),
                               SliverPadding(
                                 padding: EdgeInsets.fromLTRB(
-                                  20,
+                                  layout.gutter,
                                   13,
-                                  20,
-                                  Prefs().autoHideBottomBar ? 116 : 24,
+                                  layout.gutter,
+                                  Prefs().autoHideBottomBar && !Prefs().eInkMode
+                                      ? 116
+                                      : 24,
                                 ),
                                 sliver: SliverGrid(
                                   gridDelegate:
@@ -649,7 +655,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
                                     crossAxisCount: columns,
                                     mainAxisExtent: width * 1.42 + meta,
                                     mainAxisSpacing: 20,
-                                    crossAxisSpacing: 20,
+                                    crossAxisSpacing: layout.gap,
                                   ),
                                   delegate: SliverChildListDelegate(children),
                                 ),

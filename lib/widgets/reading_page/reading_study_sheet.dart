@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:lingoshelf/service/ai/passage_guide.dart';
+import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:lingoshelf/l10n/generated/L10n.dart';
 import 'package:lingoshelf/models/book.dart';
 import 'package:lingoshelf/service/ai/index.dart';
@@ -64,7 +66,9 @@ Future<void> showReadingStudy(BuildContext context,
         String? chapter}) =>
     showModalBottomSheet<void>(
         context: context,
-        showDragHandle: true,
+        sheetAnimationStyle:
+            Prefs().eInkMode ? AnimationStyle.noAnimation : null,
+        showDragHandle: !Prefs().eInkMode,
         useSafeArea: true,
         isScrollControlled: true,
         constraints: const BoxConstraints(maxWidth: 680),
@@ -135,8 +139,10 @@ class _StudySheetState extends State<_StudySheet> {
 
     final messages = studyMessages(step, widget.text,
         surrounding: widget.surrounding, memory: bookMemory(widget.book));
-    _stream =
-        aiGenerateStream(messages, independent: true, regenerate: retry).listen(
+    _stream = guideUpdates(
+            aiGenerateStream(messages, independent: true, regenerate: retry),
+            ink: Prefs().eInkMode)
+        .listen(
             (raw) {
               if (!mounted) return;
               if (raw.startsWith('Error: ')) {
@@ -232,7 +238,10 @@ class _StudySheetState extends State<_StudySheet> {
                   ]),
                 ],
                 const SizedBox(height: 16),
-                if (_busy) const LinearProgressIndicator(minHeight: 2),
+                if (_busy)
+                  Prefs().eInkMode
+                      ? Text(l.askWaiting)
+                      : const LinearProgressIndicator(minHeight: 2),
                 if (_error) ...[
                   Text(l.studyError),
                   TextButton(

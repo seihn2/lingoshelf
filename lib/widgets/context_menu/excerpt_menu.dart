@@ -1,4 +1,5 @@
 import 'package:lingoshelf/service/ai/reading_study.dart';
+import 'package:lingoshelf/widgets/reading_page/passage_guide_sheet.dart';
 import 'package:lingoshelf/widgets/reading_page/reading_study_sheet.dart';
 import 'package:lingoshelf/config/shared_preference_provider.dart';
 import 'package:lingoshelf/constants/note_annotations.dart';
@@ -483,6 +484,19 @@ class ExcerptMenuState extends State<ExcerptMenu> {
       ),
     ];
     final primary = <_Action>[
+      if (EnvVar.enableAIFeature && epubPlayerKey.currentState?.book != null)
+        (
+          onTap: () {
+            final nav = Navigator.of(context);
+            final book = epubPlayerKey.currentState?.book;
+            final text = widget.annoContent;
+            if (book == null) return;
+            widget.onClose();
+            showPassageGuide(nav.context, book: book, text: text);
+          },
+          icon: const Icon(Icons.question_answer_outlined),
+          text: l10n.askSelection,
+        ),
       (
         onTap: () {
           final navigator = Navigator.of(context);
@@ -540,7 +554,7 @@ class ExcerptMenuState extends State<ExcerptMenu> {
               onTap: action.onTap,
               borderRadius: BorderRadius.circular(13),
               child: SizedBox(
-                height: showLabels ? 54 : 46,
+                height: showLabels ? (Prefs().eInkMode ? 62 : 54) : 48,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -584,7 +598,7 @@ class ExcerptMenuState extends State<ExcerptMenu> {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final slots = (constraints.maxWidth / 51).floor().clamp(3, 6);
+              final slots = (constraints.maxWidth / 51).floor().clamp(3, 7);
               final mainCount = slots - 1;
               final overflow = [...primary.skip(mainCount), ...secondary];
               return Row(

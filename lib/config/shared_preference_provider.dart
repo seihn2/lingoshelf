@@ -529,6 +529,7 @@ class Prefs extends ChangeNotifier {
   }
 
   PageTurn get pageTurnStyle {
+    if (eInkMode) return PageTurn.noAnimation;
     String? style = prefs.getString('pageTurnStyle');
     if (style == null) return PageTurn.slide;
     return PageTurn.values.firstWhere((element) => element.name == style);
@@ -560,10 +561,7 @@ class Prefs extends ChangeNotifier {
 
   set eInkMode(bool status) {
     prefs.setBool('eInkMode', status);
-    // E-ink refreshes poorly with motion; force open-book Hero off.
-    if (status) {
-      prefs.setBool('openBookAnimation', false);
-    }
+    // Apply e-paper overrides at read time. Keep the reader's normal display settings.
     SmartDialog.config.custom = SmartConfigCustom(
       maskColor: Colors.black.withAlpha(35),
       useAnimation: !status,
@@ -1233,6 +1231,7 @@ class Prefs extends ChangeNotifier {
   }
 
   bool get openBookAnimation {
+    if (eInkMode) return false;
     return prefs.getBool('openBookAnimation') ?? true;
   }
 

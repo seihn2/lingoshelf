@@ -148,24 +148,36 @@ class StyleWidgetState extends State<StyleWidget> {
 
     return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
       Expanded(
-        child: AnxDropdownButton<PageTurn>(
-          label: L10n.of(context).readingPagePageTurningMethod,
-          title: L10n.of(context).readingPagePageTurningMethod,
-          dense: true,
-          value: Prefs().pageTurnStyle,
-          onChanged: (PageTurn? value) {
-            if (value != null) {
-              setState(() => Prefs().pageTurnStyle = value);
-              epubPlayerKey.currentState!.changePageTurnStyle(value);
-            }
-          },
-          items: PageTurn.values
-              .map((e) => DropdownItem(
-                    value: e,
-                    label: e.getLabel(context),
-                  ))
-              .toList(),
-        ),
+        child: Prefs().eInkMode
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(L10n.of(context).inkLabel,
+                          style: Theme.of(context).textTheme.labelMedium),
+                      Text(L10n.of(context).noAnimation,
+                          style: Theme.of(context).textTheme.titleMedium),
+                    ]),
+              )
+            : AnxDropdownButton<PageTurn>(
+                label: L10n.of(context).readingPagePageTurningMethod,
+                title: L10n.of(context).readingPagePageTurningMethod,
+                dense: true,
+                value: Prefs().pageTurnStyle,
+                onChanged: (PageTurn? value) {
+                  if (value != null) {
+                    setState(() => Prefs().pageTurnStyle = value);
+                    epubPlayerKey.currentState!.changePageTurnStyle(value);
+                  }
+                },
+                items: PageTurn.values
+                    .map((e) => DropdownItem(
+                          value: e,
+                          label: e.getLabel(context),
+                        ))
+                    .toList(),
+              ),
       ),
       const SizedBox(width: 10),
       Expanded(
