@@ -130,9 +130,18 @@ export function viewportProgress(renderer) {
     }
 }
 
+// The visible page can change with every resize. A Range navigation target
+// stays tied to the same sentence while that document is mounted.
+export function readingCfi(visible, anchor, encode, fallback) {
+    if (!anchor?.startContainer?.isConnected || anchor === visible ||
+        anchor.startContainer.ownerDocument !== visible?.startContainer?.ownerDocument)
+        return fallback
+    return encode(anchor) || fallback
+}
+
 export function positionChanged(before, after) {
     // The same CFI can identify the first word of a differently paginated page.
-    return !!after.cfi && (!before || before.cfi !== after.cfi ||
+    return !!after.cfi && (!before || before.cfi !== after.cfi || before.resumeCfi !== after.resumeCfi ||
         before.chapterLocation?.current !== after.chapterLocation?.current ||
         before.chapterLocation?.total !== after.chapterLocation?.total ||
         Math.abs(before.fraction - after.fraction) > 1e-6)

@@ -1169,7 +1169,7 @@ export class Paginator extends HTMLElement {
     else this.#justAnchored = true
 
     const index = this.#index
-    const detail = { reason, range, index, ...position }
+    const detail = { reason, range, index, readingAnchor: this.#anchor, ...position }
 
     this.#pendingRelocate = null
     this.dispatchEvent(new CustomEvent('relocate', { detail }))

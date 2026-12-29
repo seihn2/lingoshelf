@@ -22,7 +22,7 @@ test('EPUB package spine builds section CFIs without a reading filter', async ()
 })
 
 const js = await readFile(new URL('../assets/foliate-js/src/progress.js', import.meta.url))
-const { viewportProgress, positionChanged, SectionProgress } =
+const { viewportProgress, positionChanged, SectionProgress, readingCfi } =
     await import('data:text/javascript;base64,' + js.toString('base64'))
 
 test('ignore transient empty page slots and clamp boundary spacers', () => {
@@ -54,4 +54,23 @@ test('a scrolled book has no horizontal spacer pages', () => {
     assert.deepEqual(viewportProgress(screen).chapterLocation, { current: 1, total: 1 })
     assert.deepEqual(viewportProgress({ ...screen, viewSize: 1200, start: 600 }).chapterLocation,
         { current: 2, total: 2 })
+})
+
+test('reflow keeps the navigated text for reopening without changing the visible range', () => {
+    const doc = {}
+    const range = cfi => ({ cfi, startContainer: { ownerDocument: doc, isConnected: true } })
+    const selected = range('original')
+    const encode = r => r.cfi
+    const visible = range('earlier text')
+    const resume = readingCfi(visible, selected, encode, visible.cfi)
+    assert.equal(resume, selected.cfi)
+    assert.equal(visible.cfi, 'earlier text')
+    assert.equal(readingCfi(visible, visible, encode, visible.cfi), visible.cfi)
+    for (const unrelated of [0, 0.5, null, {}, { startContainer: { ownerDocument: {} } },
+        { startContainer: { ownerDocument: doc, isConnected: false } }]) {
+        assert.equal(readingCfi(visible, unrelated, encode, visible.cfi), visible.cfi)
+    }
+    const last = { cfi: visible.cfi, resumeCfi: resume, fraction: .2 }
+    assert.equal(positionChanged(last, { ...last }), false)
+    assert.equal(positionChanged(last, { ...last, resumeCfi: visible.cfi }), true)
 })

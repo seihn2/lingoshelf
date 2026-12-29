@@ -1,5 +1,5 @@
 import * as CFI from './epubcfi.js'
-import { TOCProgress, SectionProgress, positionChanged } from './progress.js'
+import { TOCProgress, SectionProgress, positionChanged, readingCfi } from './progress.js'
 import { Overlayer } from './overlayer.js'
 import { textWalker } from './text-walker.js'
 import { Translator, TranslationMode } from './translator.js'
@@ -171,17 +171,21 @@ export class View extends HTMLElement {
   #emit(name, detail, cancelable) {
     return this.dispatchEvent(new CustomEvent(name, { detail, cancelable }))
   }
-  #onRelocate({ reason, range, index, fraction, size, chapterLocation }) {
+  #onRelocate({ reason, range, index, fraction, size, chapterLocation, readingAnchor }) {
     this.#index = index
     const progress = this.#sectionProgress?.getProgress(index, fraction, size) ?? {}
     const tocItem = this.#tocProgress?.getProgress(index, range)
     const pageItem = this.#pageProgress?.getProgress(index, range)
     const cfi = this.getCFI(index, range)
+    // Reflow can put earlier words at the top of the page. Keep the range
+    // the reader actually navigated to for reopening, and use the current
+    // visible range for highlights, bookmarks, and displayed page numbers.
+    const resumeCfi = readingCfi(range, readingAnchor, anchor => this.getCFI(index, anchor), cfi)
     // Fixed-layout renderers report a section index rather than column counts.
     chapterLocation ??= { current: (progress.section?.current ?? index) + 1,
       total: progress.section?.total ?? this.book.sections.length }
     const previous = this.lastLocation
-    this.lastLocation = { ...progress, tocItem, pageItem, cfi, range, chapterLocation }
+    this.lastLocation = { ...progress, tocItem, pageItem, cfi, resumeCfi, range, chapterLocation }
     if (reason === 'snap' || reason === 'page' || reason === 'scroll')
       this.history.replaceState(cfi)
 

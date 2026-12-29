@@ -1561,6 +1561,7 @@ class Reader {
     this.#checkCurrentPageBookmark()
     onRelocated({
       cfi,
+      resumeCfi: detail.resumeCfi,
       fraction,
       loc,
       tocItem,
@@ -1992,6 +1993,7 @@ const onRelocated = (currentInfo) => {
     bookTotalPages,
     bookCurrentPage,
     cfi,
+    resumeCfi: currentInfo.resumeCfi,
     percentage,
     bookmark: currentInfo.bookmark,
     writingMode: reader.view.renderer.writingMode,

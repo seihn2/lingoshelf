@@ -91,6 +91,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   double? _readerDensity;
   late ContextMenu contextMenu;
   String cfi = '';
+  String _resumeCfi = '';
   double percentage = 0.0;
   String chapterTitle = '';
   String chapterHref = '';
@@ -730,7 +731,10 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
           return;
         }
         final fraction = progress.clamp(0.0, 1.0).toDouble();
+        final anchor = location['resumeCfi'];
+        final resume = anchor is String && anchor.isNotEmpty ? anchor : nextCfi;
         if (cfi == nextCfi &&
+            _resumeCfi == resume &&
             current == chapterCurrentPage &&
             total == chapterTotalPages &&
             (percentage - fraction).abs() < 1e-6) {
@@ -738,6 +742,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
         }
         setState(() {
           cfi = nextCfi;
+          _resumeCfi = resume;
           percentage = fraction;
           chapterTitle = location['chapterTitle'] ?? '';
           chapterHref = location['chapterHref'] ?? '';
@@ -1112,7 +1117,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   Future<void> saveReadingProgress() async {
     if (cfi == '' || widget.cfi != null) return;
     Book book = widget.book;
-    book.lastReadPosition = cfi;
+    book.lastReadPosition = _resumeCfi.isNotEmpty ? _resumeCfi : cfi;
     book.readingPercentage = percentage;
     await bookDao.updateBook(book);
     if (mounted) {
@@ -1410,8 +1415,9 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   Widget build(BuildContext context) {
     String uri = Uri.encodeComponent(widget.book.fileFullPath);
     String url = 'http://127.0.0.1:${Server().port}/book/$uri';
-    final initialCfi =
-        cfi.isNotEmpty ? cfi : (widget.cfi ?? widget.book.lastReadPosition);
+    final initialCfi = _resumeCfi.isNotEmpty
+        ? _resumeCfi
+        : (widget.cfi ?? widget.book.lastReadPosition);
 
     return Listener(
       onPointerSignal: (event) {
