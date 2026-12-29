@@ -1,5 +1,5 @@
 import * as CFI from './epubcfi.js'
-import { TOCProgress, SectionProgress } from './progress.js'
+import { TOCProgress, SectionProgress, positionChanged } from './progress.js'
 import { Overlayer } from './overlayer.js'
 import { textWalker } from './text-walker.js'
 import { Translator, TranslationMode } from './translator.js'
@@ -74,7 +74,6 @@ export class View extends HTMLElement {
   isFixedLayout = false
   lastLocation
   history = new History()
-  #lastCfi = null
   #translator = new Translator()
   constructor() {
     super()
@@ -172,25 +171,21 @@ export class View extends HTMLElement {
   #emit(name, detail, cancelable) {
     return this.dispatchEvent(new CustomEvent(name, { detail, cancelable }))
   }
-  #onRelocate({ reason, range, index, fraction, size }) {
+  #onRelocate({ reason, range, index, fraction, size, chapterLocation }) {
     this.#index = index
     const progress = this.#sectionProgress?.getProgress(index, fraction, size) ?? {}
     const tocItem = this.#tocProgress?.getProgress(index, range)
     const pageItem = this.#pageProgress?.getProgress(index, range)
     const cfi = this.getCFI(index, range)
-    const totalPages = this.renderer.pages ? this.renderer.pages - 2 : progress.section.total
-    const currentPage = this.renderer.page ?? progress.section.current
-    const chapterLocation = {
-      current: currentPage,
-      total: totalPages
-    }
-
+    // Fixed-layout renderers report a section index rather than column counts.
+    chapterLocation ??= { current: (progress.section?.current ?? index) + 1,
+      total: progress.section?.total ?? this.book.sections.length }
+    const previous = this.lastLocation
     this.lastLocation = { ...progress, tocItem, pageItem, cfi, range, chapterLocation }
     if (reason === 'snap' || reason === 'page' || reason === 'scroll')
       this.history.replaceState(cfi)
 
-    if (cfi && (!this.#lastCfi || cfi !== this.#lastCfi)) {
-      this.#lastCfi = cfi
+    if (positionChanged(previous, this.lastLocation)) {
       this.#emit('relocate', this.lastLocation)
     }
   }

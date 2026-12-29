@@ -111,3 +111,29 @@ export class SectionProgress {
         return [index, fractionInSection]
     }
 }
+
+// Paginated viewports include a leading and trailing spacer. During reflow
+// both can be measured before the actual pages exist. Never publish those
+// measurements as a zero denominator or save a placeholder as a new position.
+export function viewportProgress(renderer) {
+    const { size, viewSize, start, scrolled } = renderer
+    if (![size, viewSize, start].every(Number.isFinite) || size <= 0 || viewSize <= 0) return null
+    const total = scrolled ? Math.ceil(viewSize / size) : renderer.pages - 2
+    if (!Number.isSafeInteger(total) || total < 1) return null
+    const page = scrolled ? 1 + Math.floor(start / size) : renderer.page
+    if (!Number.isFinite(page)) return null
+    const current = Math.min(total, Math.max(1, page))
+    return {
+        chapterLocation: { current, total },
+        fraction: scrolled ? Math.min(1, Math.max(0, start / viewSize)) : (current - 1) / total,
+        size: scrolled ? 0 : 1 / total,
+    }
+}
+
+export function positionChanged(before, after) {
+    // The same CFI can identify the first word of a differently paginated page.
+    return !!after.cfi && (!before || before.cfi !== after.cfi ||
+        before.chapterLocation?.current !== after.chapterLocation?.current ||
+        before.chapterLocation?.total !== after.chapterLocation?.total ||
+        Math.abs(before.fraction - after.fraction) > 1e-6)
+}

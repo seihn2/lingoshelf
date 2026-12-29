@@ -706,18 +706,31 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
       handlerName: 'onRelocated',
       callback: (args) {
         Map<String, dynamic> location = args[0];
-        if (cfi == location['cfi']) return;
-        // if (chapterHref != location['chapterHref']) {
-        //   refreshToc();
-        // }
+        final nextCfi = location['cfi'];
+        final current = location['chapterCurrentPage'];
+        final total = location['chapterTotalPages'];
+        final progress = double.tryParse(location['percentage'].toString());
+        if (!mounted ||
+            nextCfi is! String ||
+            nextCfi.isEmpty ||
+            current is! int ||
+            total is! int ||
+            current < 1 ||
+            total < current ||
+            progress == null ||
+            !progress.isFinite) return;
+        final fraction = progress.clamp(0.0, 1.0).toDouble();
+        if (cfi == nextCfi &&
+            current == chapterCurrentPage &&
+            total == chapterTotalPages &&
+            (percentage - fraction).abs() < 1e-6) return;
         setState(() {
-          cfi = location['cfi'] ?? '';
-          percentage =
-              double.tryParse(location['percentage'].toString()) ?? 0.0;
+          cfi = nextCfi;
+          percentage = fraction;
           chapterTitle = location['chapterTitle'] ?? '';
           chapterHref = location['chapterHref'] ?? '';
-          chapterCurrentPage = location['chapterCurrentPage'] ?? 0;
-          chapterTotalPages = location['chapterTotalPages'] ?? 0;
+          chapterCurrentPage = current;
+          chapterTotalPages = total;
           bookmarkExists = location['bookmark']['exists'] ?? false;
           bookmarkCfi = location['bookmark']['cfi'] ?? '';
           writingMode = WritingModeEnum.fromCode(location['writingMode'] ?? '');

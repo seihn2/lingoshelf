@@ -1,3 +1,5 @@
+import { viewportProgress } from './progress.js'
+
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 const lerp = (min, max, x) => x * (max - min) + min
@@ -355,7 +357,8 @@ class View {
       const contentStart = this.#vertical ? 0
         : this.#rtl ? rootRect.right - contentRect.right : contentRect.left - rootRect.left
       const contentSize = contentStart + contentRect[side]
-      const pageCount = Math.ceil(contentSize / this.#size)
+      if (!Number.isFinite(this.#size) || this.#size <= 0) return
+      const pageCount = Math.max(1, Math.ceil(contentSize / this.#size))
       const expandedSize = pageCount * this.#size
       this.#element.style.padding = '0'
       this.#iframe.style[side] = `${expandedSize}px`
@@ -1158,19 +1161,15 @@ export class Paginator extends HTMLElement {
     this.#doRelocate(reason)
   }
   #doRelocate(reason) {
+    const position = viewportProgress(this)
+    if (!position) return
     const range = this.#getVisibleRange()
     // don't set new anchor if relocation was to scroll to anchor
     if (reason !== 'anchor') this.#anchor = range
     else this.#justAnchored = true
 
     const index = this.#index
-    const detail = { reason, range, index }
-    if (this.scrolled) detail.fraction = this.start / this.viewSize
-    else if (this.pages > 0) {
-      const { page, pages } = this
-      detail.fraction = (page - 1) / (pages - 2)
-      detail.size = 1 / (pages - 2)
-    }
+    const detail = { reason, range, index, ...position }
 
     this.#pendingRelocate = null
     this.dispatchEvent(new CustomEvent('relocate', { detail }))
