@@ -61,23 +61,26 @@ class _VocabularyPageState extends State<VocabularyPage> {
       if (!mounted || picked == null || picked.isEmpty) return;
       if (importing) {
         await vocabularyDao.saveAll(picked, 'LingoSpan');
-        if (mounted)
+        if (mounted) {
           setState(() {
             _language = null;
             _entries = vocabularyDao.list();
           });
+        }
       } else if (!await exportLingoCards(picked)) {
         return;
       }
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l.commonSaved)));
+      }
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(error is FormatException
                 ? l.cardsInvalid
                 : l.dictionarySaveFailed)));
+      }
     } finally {
       _transferring = false;
     }

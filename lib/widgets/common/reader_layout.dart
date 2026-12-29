@@ -1,6 +1,15 @@
 import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
+/// Both metrics are applied by Android when it creates a native WebView.
+/// Window resizing and keyboard insets should only reflow the existing book.
+typedef ReaderSurfaceScale = ({double density, double textSize});
+
+ReaderSurfaceScale readerSurfaceScaleOf(BuildContext context) => (
+      density: MediaQuery.devicePixelRatioOf(context),
+      textSize: MediaQuery.textScalerOf(context).scale(16),
+    );
+
 /// Size decisions are in logical pixels. The same panel can have a different
 /// usable width in split screen, after rotation or with a larger system font.
 class ReaderLayout {

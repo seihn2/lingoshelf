@@ -16,11 +16,13 @@ Future<List<VocabularyEntry>?> pickLingoCards() async {
   );
   if (result == null) return null;
   final selected = result.files.single;
-  if (selected.size > LingoCards.byteLimit || selected.path == null)
+  if (selected.size > LingoCards.byteLimit || selected.path == null) {
     throw const FormatException('Invalid file');
+  }
   final file = File(selected.path!);
-  if (await file.length() > LingoCards.byteLimit)
+  if (await file.length() > LingoCards.byteLimit) {
     throw const FormatException('Invalid file');
+  }
   return LingoCards.decode(await file.readAsBytes());
 }
 
@@ -73,12 +75,13 @@ class _ChooseCardsState extends State<ChooseCards> {
                 child: ListView.builder(
                     itemCount: entries.length + 1,
                     itemBuilder: (context, index) {
-                      if (index == 0)
+                      if (index == 0) {
                         return Text(entries.length > LingoCards.limit
                             ? l.cardsLimit
                             : widget.importing
                                 ? l.cardsPreview
                                 : l.cardsHint);
+                      }
                       final i = index - 1, item = entries[i];
                       return CheckboxListTile(
                           contentPadding: EdgeInsets.zero,

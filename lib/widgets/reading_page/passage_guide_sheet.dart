@@ -84,8 +84,9 @@ class _PassageGuideState extends State<PassageGuideSheet> {
     _pending = null;
     setState(() {
       _busy = false;
-      if (_lastIntent == GuideIntent.custom && _field.text.isEmpty)
+      if (_lastIntent == GuideIntent.custom && _field.text.isEmpty) {
         _field.text = _question;
+      }
       _question = '';
       _answer = '';
       _problem = '';

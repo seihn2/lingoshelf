@@ -16,6 +16,39 @@ const line = '灯が消えた。窓の外には誰もいなかった。';
 const result = '从「灯が消えた」可知房间暗了。';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('Android reader keeps the surface until its system scale changes',
+      (tester) async {
+    const normal = MediaQueryData(size: Size(800, 1100), devicePixelRatio: 2);
+    Future<ReaderSurfaceScale> measure(MediaQueryData media) async {
+      late ReaderSurfaceScale scale;
+      await tester.pumpWidget(MediaQuery(
+          data: media,
+          child: Builder(
+            builder: (context) {
+              scale = readerSurfaceScaleOf(context);
+              return const SizedBox.shrink();
+            },
+          )));
+      return scale;
+    }
+
+    final first = await measure(normal);
+    expect(
+        await measure(normal.copyWith(
+          size: const Size(412, 720),
+          viewInsets: const EdgeInsets.only(bottom: 230),
+        )),
+        first);
+    expect(
+        await measure(normal.copyWith(
+          textScaler: TextScaler.linear(1.6),
+        )),
+        isNot(first));
+    expect(
+        await measure(normal.copyWith(devicePixelRatio: 2.25)), isNot(first));
+    expect(await measure(normal), first);
+  });
+
   setUp(() async {
     SharedPreferences.setMockInitialValues(
         {'pageTurnStyle': 'scroll', 'openBookAnimation': true});
@@ -172,8 +205,9 @@ void main() {
           expect(w, greaterThanOrEqualTo(106));
           expect(columns, inInclusiveRange(1, 12));
         }
-        if (layout.sideBySide)
+        if (layout.sideBySide) {
           expect(width - layout.chatWidth, greaterThanOrEqualTo(330));
+        }
       }
     }
   });

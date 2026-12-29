@@ -38,6 +38,8 @@ jobs:
           flutter pub get
           flutter gen-l10n
           dart run build_runner build --delete-conflicting-outputs
+      - name: Check reading layout, AI selection and vocabulary exchange
+        run: flutter test --no-pub test/widgets/passage_guide_test.dart test/models/lingo_cards_test.dart
       - name: Build universal APK
         shell: bash
         run: |
@@ -57,7 +59,7 @@ jobs:
           }
           GRADLE
           for attempt in 1 2 3; do
-            if flutter build apk --release --no-pub --build-name=1.2 --build-number=6364 2>&1 | tee "$RUNNER_TEMP/flutter-apk.log"; then
+            if flutter build apk --release --no-pub --build-name=1.2 --build-number=6365 2>&1 | tee "$RUNNER_TEMP/flutter-apk.log"; then
               exit 0
             fi
             if [ "$attempt" = 3 ] || ! grep -Eiq 'status code (429|502|503|504)|connection reset|read timed out' "$RUNNER_TEMP/flutter-apk.log"; then
@@ -72,7 +74,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/zipalign" -c -P 16 -v 4 android-artifact/lingoshelf-unsigned.apk > android-artifact/alignment.txt
           "$tools/aapt" dump badging android-artifact/lingoshelf-unsigned.apk > android-artifact/manifest.txt
-          grep -F "name='com.seihn2.lingoshelf' versionCode='6364' versionName='1.2'" android-artifact/manifest.txt
+          grep -F "name='com.seihn2.lingoshelf' versionCode='6365' versionName='1.2'" android-artifact/manifest.txt
           cp "$tools/lib/apksigner.jar" android-artifact/
       - uses: actions/upload-artifact@v4
         with:

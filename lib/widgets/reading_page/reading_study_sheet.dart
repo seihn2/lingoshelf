@@ -129,12 +129,13 @@ class _StudySheetState extends State<_StudySheet> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
     if (cached) return;
     void fail() {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _busy = false;
           _error = true;
           _answers.remove(step);
         });
+      }
     }
 
     final messages = studyMessages(step, widget.text,

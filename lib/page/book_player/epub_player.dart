@@ -45,6 +45,7 @@ import 'package:lingoshelf/utils/webView/epub_webview.dart';
 import 'package:lingoshelf/utils/webView/epub_webview_controller.dart';
 import 'package:lingoshelf/utils/webView/gererate_url.dart';
 import 'package:lingoshelf/utils/webView/webview_console_message.dart';
+import 'package:lingoshelf/widgets/common/reader_layout.dart';
 import 'package:lingoshelf/widgets/bookshelf/book_cover.dart';
 import 'package:lingoshelf/widgets/context_menu/context_menu.dart';
 import 'package:lingoshelf/widgets/reading_page/more_settings/page_turning/diagram.dart';
@@ -88,7 +89,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
     with TickerProviderStateMixin {
   late EpubWebViewController webViewController;
   bool _didOpenBook = false;
-  double? _readerDensity;
+  ReaderSurfaceScale? _readerScale;
   late ContextMenu contextMenu;
   String cfi = '';
   String _resumeCfi = '';
@@ -1105,13 +1106,13 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!AnxPlatform.isAndroid) return;
-    final density = MediaQuery.devicePixelRatioOf(context);
-    if (_readerDensity != null && _readerDensity != density) {
+    final scale = readerSurfaceScaleOf(context);
+    if (_readerScale != null && _readerScale != scale) {
       // Selection handles were measured on the previous native surface.
       _lastSelectionContextText = null;
       removeOverlay();
     }
-    _readerDensity = density;
+    _readerScale = scale;
   }
 
   Future<void> saveReadingProgress() async {
@@ -1378,11 +1379,11 @@ class EpubPlayerState extends ConsumerState<EpubPlayer>
       isDarkMode: Theme.of(context).brightness == Brightness.dark,
     );
 
-    // Android WebView keeps its original surface scale after the user
-    // changes display density. Only remount for a different pixel ratio, not
-    // on rotation, keyboard insets, font changes or split-screen resizing.
+    // A live Android WebView can keep the original text zoom or surface
+    // density even after the rest of the UI has updated. Reopen at the
+    // saved EPUB range when either system setting changes.
     final webView = EpubWebView(
-      key: _readerDensity == null ? null : ValueKey(_readerDensity),
+      key: _readerScale == null ? null : ValueKey(_readerScale),
       url: generatedUrl,
       webViewEnvironment: webViewEnvironment,
       initialSettings: initialSettings,

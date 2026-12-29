@@ -194,7 +194,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       if (navBarItems[index]['identifier'] == 'ai' && !fromRail) {
         showCupertinoSheet(
           context: context,
-          builder: (context) => const AiPage(),
+          scrollableBuilder: (context, _) => const AiPage(),
         );
         return;
       }

@@ -160,8 +160,9 @@ Stream<String> _generateStream({
           try {
             provider = providers.firstWhere((p) => p.id == selectedId);
           } catch (_) {}
-          if (!selectedOnly)
+          if (!selectedOnly) {
             provider ??= providers.where((p) => p.enabled).firstOrNull;
+          }
         }
 
         if (provider != null &&
